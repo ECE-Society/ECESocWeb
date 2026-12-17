@@ -1,10 +1,19 @@
 import { MetadataRoute } from 'next';
+import { getPublicEvents } from '@/modules/events/lib/event-queries';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.ecesocbitm.in';
+  const publicEvents = await getPublicEvents();
 
-  // These are your core pages. If you have dynamic pages (like individual blog posts),
-  // you would fetch them from your data source and map them here as well.
+  const eventEntries: MetadataRoute.Sitemap = publicEvents.map((ev) => ({
+    url: `${baseUrl}/events/${ev.slug}`,
+    lastModified: ev.updatedAt,
+    changeFrequency: 'daily',
+    priority: 0.85,
+  }));
+
   return [
     {
       url: baseUrl,
@@ -36,5 +45,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    ...eventEntries,
   ];
 }

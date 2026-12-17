@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  REGISTRATION_CLOSED
+  COMPLETED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum SheetSyncStatus {
+  PENDING
+  SYNCING
+  SYNCED
+  FAILED
+  SKIPPED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  events       Event[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Event {
+  id                   String         @id @default(cuid())
+  title                String
+  slug                 String         @unique
+  shortDescription     String
+  fullDescription      String         @db.Text
+  posterUrl            String?
+  bannerUrl            String?
+  startDate            DateTime
+  endDate              DateTime
+  venue                String
+  category             String         @default("Event")
+  registrationOpensAt  DateTime?
+  registrationClosesAt DateTime?
+  maxCapacity          Int?
+  allowDuplicateEmail  Boolean        @default(false)
+  allowDuplicatePhone  Boolean        @default(false)
+  isFlagship           Boolean        @default(false)
+  guidelines           String?        @db.Text
+  contactName          String?
+  contactEmail         String?
+  contactPhone         String?
+  status               EventStatus    @default(DRAFT)
+  spreadsheetId        String?
+  spreadsheetUrl       String?
+  sheetTabName         String         @default("Registrations")
+  sheetHeaderSyncedAt  DateTime?
+  sheetAutoSync        Boolean        @default(true)
+  createdById          String?
+  createdBy            AdminUser?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  form                 EventForm?
+  registrations        Registration[]
+  sheetSyncs           SheetSync[]
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  @@index([status, startDate])
+  @@index([createdAt])
+}
+
+model EventForm {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  schema    Json
+  version   Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Registration {
+  id               String             @id @default(cuid())
+  registrationCode String             @unique
+  eventId          String
+  event            Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participantName  String
+  participantEmail String
+  participantPhone String?
+  formData         Json
+  status           RegistrationStatus @default(CONFIRMED)
+  sheetSync        SheetSync?
+  registeredAt     DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([eventId, registeredAt])
+  @@index([eventId, participantEmail])
+  @@index([eventId, participantPhone])
+}
+
+model SheetSync {
+  id             String          @id @default(cuid())
+  registrationId String          @unique
+  registration   Registration    @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  eventId        String
+  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  status         SheetSyncStatus @default(PENDING)
+  attempts       Int             @default(0)
+  nextRetryAt    DateTime?
+  sheetRowNumber Int?
+  lastError      String?         @db.Text
+  syncedAt       DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([status, nextRetryAt])
+  @@index([eventId, status])
+}
+
+model UploadedAsset {
+  id        String   @id @default(cuid())
+  filename  String
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  isPublic  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model RateLimitEntry {
+  key     String   @id
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
+}
