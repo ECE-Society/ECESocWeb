@@ -469,7 +469,7 @@ export const contributors: TeamMember[] = [
     name: "Anooz Kumar Burnwal",
     role: "Member",
     zoom: 1.1,
-    photo: "/teams/Anooz_Kumar.jpeg",
+    photo: "/teams/Anooz2.png",
     social: {
       instagram: "https://www.instagram.com/kr_anooz/",
       gmail: "anoozburnwal1921@gmail.com",

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Audiowide, Orbitron } from 'next/font/google';
 import { MouseParticles } from './mouse-particles';
 import { SectionReveal } from './section-reveal';
+import { TextDecode } from './text-decode';
+import { MagneticWrap } from './magnetic-button';
 
 const audiowide = Audiowide({ subsets: ['latin'], weight: '400' });
 const orbitron = Orbitron({ subsets: ['latin'], weight: '900' });
@@ -15,20 +17,21 @@ export const Hero = () => {
             {/* Background interactive particles */}
             <MouseParticles />
 
-            <SectionReveal className="relative z-10 flex flex-col items-center px-6 md:px-12 lg:px-16 max-w-[1800px] mx-auto w-full">
+            {/* Tip 11 & Tip 9: Show real hero text first immediately, crisp masked settle (<350ms) */}
+            <SectionReveal immediate className="relative z-10 flex flex-col items-center px-6 md:px-12 lg:px-16 max-w-[1800px] mx-auto w-full">
                 <motion.span
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0.7, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: "easeOut" }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     className="text-[#2DD4BF] font-black tracking-[0.4em] uppercase text-xs mb-10 text-center"
                 >
-                    Welcome to Electronics & Communication
+                    <TextDecode text="Welcome to Electronics & Communication" immediate />
                 </motion.span>
 
                 <motion.h1
-                    initial={{ opacity: 0, scale: 0.95 }}
+                    initial={{ opacity: 0.85, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="text-7xl md:text-[9.5rem] mb-12 flex flex-wrap justify-center gap-x-8 leading-[0.85] uppercase"
                 >
                     <div className={`relative group cursor-default ${orbitron.className}`}>
@@ -41,30 +44,45 @@ export const Hero = () => {
                 </motion.h1>
 
                 <motion.p
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.75, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 1, delay: 0.4, ease: "easeOut" }}
-                    className="max-w-2xl text-neutral-400 leading-relaxed text-lg md:text-xl font-medium mb-16 px-4"
+                    transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    className="max-w-2xl text-neutral-300 leading-relaxed text-lg md:text-xl font-medium mb-16 px-4"
                 >
                     Empowering the next generation of engineers through neural-interfaced design, technical excellence, and hardware innovation. We bridge the gap between human logic and silicon execution.
                 </motion.p>
 
+                {/* Magnetic Hero CTAs (#3) with subtle tactile press squash-stretch and zero bounce */}
                 <motion.div
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.85, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.7, ease: "easeOut" }}
-                    className="flex flex-wrap justify-center gap-8"
+                    transition={{ duration: 0.35, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-wrap justify-center gap-6 sm:gap-8"
                 >
-                    <Link href="/events">
-                        <button className="px-12 py-6 border-2 border-transparent bg-white text-black font-black uppercase tracking-widest rounded-full hover:bg-[#2DD4BF] hover:text-black hover:shadow-[0_0_30px_rgba(45,212,191,0.5)] hover:cursor-pointer transition-all duration-500 transform hover:-translate-y-1 text-xs">
-                            Explore Our Events
-                        </button>
-                    </Link>
-                    <Link href="/alumni">
-                        <button className="px-12 py-6 border-2 border-white/10 text-white font-black uppercase tracking-widest rounded-full hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/5 hover:cursor-pointer transition-all duration-500 transform hover:-translate-y-1 text-xs backdrop-blur-sm">
-                            Meet Our Alumni
-                        </button>
-                    </Link>
+                    <MagneticWrap>
+                        {(labelStyle) => (
+                            <Link
+                                href="/events"
+                                className="inline-flex items-center justify-center px-12 py-6 border-2 border-transparent bg-white text-black font-black uppercase tracking-widest rounded-full hover:bg-[#2DD4BF] hover:text-black hover:shadow-[0_0_30px_rgba(45,212,191,0.5)] cursor-pointer transition-all duration-200 active:scale-x-[1.02] active:scale-y-[0.96] text-xs"
+                            >
+                                <motion.span style={labelStyle} className="inline-block">
+                                    Explore Our Events
+                                </motion.span>
+                            </Link>
+                        )}
+                    </MagneticWrap>
+                    <MagneticWrap>
+                        {(labelStyle) => (
+                            <Link
+                                href="/alumni"
+                                className="inline-flex items-center justify-center px-12 py-6 border-2 border-white/15 text-white font-black uppercase tracking-widest rounded-full hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/10 cursor-pointer transition-all duration-200 active:scale-x-[1.02] active:scale-y-[0.96] text-xs backdrop-blur-sm"
+                            >
+                                <motion.span style={labelStyle} className="inline-block">
+                                    Meet Our Alumni
+                                </motion.span>
+                            </Link>
+                        )}
+                    </MagneticWrap>
                 </motion.div>
             </SectionReveal>
 

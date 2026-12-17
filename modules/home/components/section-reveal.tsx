@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ReactNode } from 'react';
 
 interface SectionRevealProps {
@@ -8,20 +8,45 @@ interface SectionRevealProps {
     className?: string;
     delay?: number;
     y?: number;
+    mask?: boolean;
+    immediate?: boolean;
     onViewportEnter?: () => void;
 }
 
-export const SectionReveal = ({ children, className = '', delay = 0, y = 30, onViewportEnter }: SectionRevealProps) => {
+export const SectionReveal = ({
+    children,
+    className = '',
+    delay = 0,
+    y = 18,
+    mask = true,
+    immediate = false,
+    onViewportEnter,
+}: SectionRevealProps) => {
+    const prefersReducedMotion = useReducedMotion();
+
+    if (prefersReducedMotion || immediate) {
+        return <div className={className}>{children}</div>;
+    }
+
+    // Tip 5 & Tip 9: Crisp masked wipe reveal under ~0.55s instead of slow plain fades
+    const initialState = mask
+        ? { opacity: 0.15, y, clipPath: 'inset(0% 0% 18% 0%)' }
+        : { opacity: 0, y };
+
+    const visibleState = mask
+        ? { opacity: 1, y: 0, clipPath: 'inset(-48px -48px -48px -48px)' }
+        : { opacity: 1, y: 0 };
+
     return (
         <motion.div
-            initial={{ opacity: 0, y }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-100px" }}
+            initial={initialState}
+            whileInView={visibleState}
+            viewport={{ once: true, margin: '-60px' }}
             onViewportEnter={onViewportEnter}
             transition={{
-                duration: 1.5,
-                delay,
-                ease: [0.16, 1, 0.3, 1] // Out-expo style
+                duration: 0.45,
+                delay: Math.min(delay, 0.45),
+                ease: [0.16, 1, 0.3, 1],
             }}
             className={className}
         >

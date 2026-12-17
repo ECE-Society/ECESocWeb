@@ -18,13 +18,14 @@ export const FacultyAdvisors = () => {
         >
           Faculty <span className="text-[#2DD4BF]">Advisors</span>
         </motion.h2>
-        <div className="flex justify-center flex-wrap gap-14">
+        <div className="focus-grid flex justify-center flex-wrap gap-14">
           {facultyAdvisors.map((advisor, index) => (
             <motion.div
               key={advisor.name}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0.2, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: index * 0.08 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.2) }}
               className="w-full max-w-[280px]"
             >
               <TeamMemberCard member={advisor} priority={index < 4} />

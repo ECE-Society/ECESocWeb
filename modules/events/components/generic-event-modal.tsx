@@ -57,7 +57,7 @@ export function GenericEventModal({
                 {/* Features — shown for workshops */}
                 {event.features && event.features.length > 0 && (
                     <div className="flex flex-col gap-3">
-                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${color}90` }}>
+                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: color }}>
                             What&apos;s in Store?
                         </span>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -69,7 +69,7 @@ export function GenericEventModal({
                                         </div>
                                         <span className="text-sm font-bold text-white">{feat.title}</span>
                                     </div>
-                                    <p className="text-xs text-neutral-400 leading-relaxed">{feat.desc}</p>
+                                    <p className="text-xs text-neutral-300 leading-relaxed">{feat.desc}</p>
                                 </div>
                             ))}
                         </div>
@@ -80,8 +80,8 @@ export function GenericEventModal({
                 {event.photos && event.photos.length > 0 ? (
                     <div className="flex flex-col gap-4">
                         <div className="flex flex-col gap-0.5">
-                            <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${color}90` }}>Event Gallery</span>
-                            <span className="text-sm text-neutral-400 font-medium">Click any image to enlarge</span>
+                            <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: color }}>Event Gallery</span>
+                            <span className="text-sm text-neutral-300 font-medium">Click any image to enlarge</span>
                         </div>
                         <PhotoGrid photos={event.photos} accentColor={color} onSelect={setSelectedPhoto} />
                     </div>
@@ -89,13 +89,15 @@ export function GenericEventModal({
                     <div className="flex flex-col gap-3">
                         <span
                             className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]"
-                            style={{ color: `${color}90` }}
+                            style={{ color: color }}
                         >
                             Event Photo
                         </span>
-                        <motion.div
+                        <motion.button
+                            type="button"
+                            aria-label={`View enlarged ${event.title} event photo`}
                             whileHover={{ scale: 1.01 }}
-                            className="group relative overflow-hidden rounded-2xl border border-white/5 bg-neutral-900/50 cursor-zoom-in"
+                            className="group relative overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/50 cursor-zoom-in text-left w-full"
                             onClick={() => setSelectedPhoto(event.image!)}
                         >
                             <div className="aspect-video w-full relative overflow-hidden bg-neutral-950/70 p-2">
@@ -105,16 +107,16 @@ export function GenericEventModal({
                                         alt={event.title}
                                         fill
                                         sizes="(max-width: 1024px) 100vw, 50vw"
-                                        className="object-contain transition-transform duration-500 group-hover:scale-105"
+                                        className="object-contain transition-transform duration-300 group-hover:scale-105"
                                     />
                                 </div>
-                                <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none z-10">
-                                    <span className="px-3 py-1.5 rounded-full bg-black/60 text-[10px] font-black uppercase tracking-wider text-white border border-white/10">
-                                        View Photo
+                                <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center pointer-events-none z-10">
+                                    <span className="px-3 py-1.5 rounded-full bg-black/75 text-[10px] font-black uppercase tracking-wider text-white border border-white/15">
+                                        Enlarge Photo
                                     </span>
                                 </div>
                             </div>
-                        </motion.div>
+                        </motion.button>
                     </div>
                 )}
 
@@ -126,9 +128,9 @@ export function GenericEventModal({
                                 key={tag}
                                 className="px-3 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-wider border"
                                 style={{
-                                    backgroundColor: `${color}10`,
-                                    borderColor: `${color}25`,
-                                    color: `${color}cc`,
+                                    backgroundColor: `${color}15`,
+                                    borderColor: `${color}35`,
+                                    color: color,
                                 }}
                             >
                                 {tag}

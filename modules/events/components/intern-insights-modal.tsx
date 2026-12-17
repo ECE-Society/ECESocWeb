@@ -47,7 +47,7 @@ export function InternInsightsModal({ open, onClose }: { open: boolean; onClose:
 
                 {/* Features */}
                 <div className="flex flex-col gap-3">
-                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>
+                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
                         What&apos;s in Store?
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -59,7 +59,7 @@ export function InternInsightsModal({ open, onClose }: { open: boolean; onClose:
                                     </div>
                                     <span className="text-sm font-bold text-white">{feat.title}</span>
                                 </div>
-                                <p className="text-xs text-neutral-400 leading-relaxed">{feat.desc}</p>
+                                <p className="text-xs text-neutral-300 leading-relaxed">{feat.desc}</p>
                             </div>
                         ))}
                     </div>
@@ -68,15 +68,15 @@ export function InternInsightsModal({ open, onClose }: { open: boolean; onClose:
                 {/* Gallery */}
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>
+                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
                             Session Highlights
                         </span>
-                        <span className="text-sm text-neutral-400 font-medium">Click any image to enlarge</span>
+                        <span className="text-sm text-neutral-300 font-medium">Click any image to enlarge</span>
                     </div>
                     <PhotoGrid photos={internInsightsPhotos} accentColor={ACCENT} onSelect={setSelectedPhoto} />
                 </div>
 
-                <p className="text-[11px] text-neutral-600 font-medium text-center">
+                <p className="text-xs text-neutral-400 font-medium text-center">
                     Whether you&apos;re aiming for core, software, or research —{' '}
                     <span style={{ color: ACCENT }}>this series is crafted to inspire, inform, and guide you.</span>
                 </p>

@@ -9,7 +9,7 @@ export function BlogCard({ post, priority }: { post: BlogPost; priority?: boolea
 
   return (
     <Link href={`/blogs/${post.id}`} className="flex flex-col group p-6 rounded-2xl border border-outline-variant/10 bg-surface-container-low/30 hover:bg-surface-container-low transition-all h-full">
-      <div className="aspect-square mb-8 overflow-hidden rounded-xl bg-surface-container-low relative">
+      <div className="aspect-square mb-8 overflow-hidden rounded-xl shimmer-surface relative">
         {post.image && (
           <Image
             src={post.image}

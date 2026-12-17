@@ -202,7 +202,22 @@
     font-size: 80%;
     overflow-x: hidden;
     scrollbar-gutter: stable;
-    overflow-x: hidden;
+  }
+
+  /* Tip 18: Keep keyboard focus clearly visible across every interactive surface */
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid #2DD4BF !important;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: rgba(45, 212, 191, 0.3);
+    color: #ffffff;
   }
 
   .glass-panel {
@@ -216,6 +231,68 @@
 
   .accent-glow {
     @apply absolute w-96 h-96 bg-[#2DD4BF]/5 blur-[120px] rounded-full pointer-events-none;
+  }
+}
+
+/* Tip 6: Stage the focus — dim siblings smoothly on hover-capable devices */
+@media (hover: hover) and (pointer: fine) {
+  .focus-grid > * {
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .focus-grid:has(> *:hover) > *:not(:hover) {
+    opacity: 0.58;
+  }
+}
+
+/* Tip 1 & Tip 7: Subtle confirmation pulse and reduced-motion respect */
+@keyframes confirmPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(45, 212, 191, 0);
+    transform: scale(1.02);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(45, 212, 191, 0);
+    transform: scale(1);
+  }
+}
+
+.animate-confirm-pulse {
+  animation: confirmPulse 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Skeleton shimmer surface underneath loading media (#5 Skeleton handoff) */
+@keyframes shimmerSweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.shimmer-surface {
+  background-color: #121212;
+  background-image: linear-gradient(
+    110deg,
+    #121212 25%,
+    #1d1f21 45%,
+    #121212 65%
+  );
+  background-size: 250% 100%;
+  animation: shimmerSweep 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-grid > *,
+  .animate-confirm-pulse,
+  .shimmer-surface {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

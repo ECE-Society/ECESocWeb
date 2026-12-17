@@ -11,6 +11,7 @@ import {
     PhotoLightbox,
 } from './modal-helpers';
 import { Calendar, MapPin } from 'lucide-react';
+import { NumberOdometer } from '@/modules/home/components/number-odometer';
 
 const ACCENT = '#a78bfa';
 const ACCENT_RGB = '167,139,250';
@@ -41,9 +42,9 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
                 <div className="flex flex-col gap-4 lg:gap-6">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
                         {[
-                            { label: 'Participants', value: '2800+', sub: 'Registered participants', color: ACCENT, rgb: '167,139,250' },
-                            { label: 'Prizes Worth', value: '₹25K', sub: 'Total prize pool', color: '#2DD4BF', rgb: '45,212,191' },
-                            { label: 'Platform', value: 'Unstop', sub: "Hosted on India's platform", color: '#fb923c', rgb: '251,146,60' },
+                            { label: 'Participants', prefix: '', value: 2800, suffix: '+', isNumeric: true, sub: 'Registered participants', color: ACCENT, rgb: '167,139,250' },
+                            { label: 'Prizes Worth', prefix: '₹', value: 25, suffix: 'K', isNumeric: true, sub: 'Total prize pool', color: '#2DD4BF', rgb: '45,212,191' },
+                            { label: 'Platform', prefix: '', value: 'Unstop', suffix: '', isNumeric: false, sub: "Hosted on India's platform", color: '#fb923c', rgb: '251,146,60' },
                         ].map((stat) => (
                             <div
                                 key={stat.label}
@@ -54,13 +55,17 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
                                     className="absolute -inset-2 blur-2xl opacity-20 pointer-events-none rounded-2xl"
                                     style={{ background: `radial-gradient(ellipse at 50% 50%, ${stat.color}, transparent 70%)` }}
                                 />
-                                <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.35em] relative z-10" style={{ color: `${stat.color}70` }}>
+                                <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.35em] relative z-10" style={{ color: stat.color }}>
                                     {stat.label}
                                 </span>
                                 <span className="text-3xl lg:text-4xl font-black text-white leading-none relative z-10" style={{ color: stat.color }}>
-                                    {stat.value}
+                                    {stat.isNumeric ? (
+                                        <NumberOdometer value={stat.value} prefix={stat.prefix} suffix={stat.suffix} immediate />
+                                    ) : (
+                                        stat.value
+                                    )}
                                 </span>
-                                <span className="text-xs lg:text-sm text-neutral-400 font-medium relative z-10 text-center">
+                                <span className="text-xs lg:text-sm text-neutral-300 font-medium relative z-10 text-center">
                                     {stat.sub}
                                 </span>
                             </div>
@@ -94,17 +99,17 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
 
                 {/* About */}
                 <div className="flex flex-col gap-3">
-                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>About</span>
+                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>About</span>
                     <p className="text-base lg:text-lg text-neutral-300 leading-relaxed">
                         ECE Society, BIT Mesra proudly presents its flagship event – Tech-A-Thon. This is a month-long, hybrid
                         inter-college innovation sprint that brings together students from across India to build impactful solutions
                         in Artificial Intelligence/Machine Learning, Core Electronics, Embedded Systems, Automation, and Web Development.
                     </p>
                     <div className="flex flex-wrap gap-3 mt-1">
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 bg-white/5 border border-white/10 rounded-full px-3 py-1">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 bg-white/5 border border-white/10 rounded-full px-3 py-1">
                             <Calendar className="w-3 h-3" /> July–August 2025
                         </span>
-                        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-400 bg-white/5 border border-white/10 rounded-full px-3 py-1">
+                        <span className="flex items-center gap-1.5 text-xs font-semibold text-neutral-300 bg-white/5 border border-white/10 rounded-full px-3 py-1">
                             <MapPin className="w-3 h-3" /> ECE Block, BIT Mesra
                         </span>
                     </div>
@@ -112,7 +117,7 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
 
                 {/* Round Guide */}
                 <div className="flex flex-col gap-4">
-                    <span className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>
+                    <span className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
                         How It Works · Round Guide
                     </span>
                     <div className="flex flex-col gap-6">
@@ -132,7 +137,7 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
                                             <RoundIcon className="w-5 h-5" style={{ color: round.color }} />
                                         </div>
                                         <div className="flex flex-col gap-0.5">
-                                            <span className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: `${round.color}90` }}>
+                                            <span className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: round.color }}>
                                                 Round {round.number}
                                             </span>
                                             <span className="text-base font-black uppercase tracking-wide text-white">{round.name}</span>
@@ -155,13 +160,13 @@ export function TechathonModal({ open, onClose }: { open: boolean; onClose: () =
                 {/* Gallery */}
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>Event Highlights</span>
-                        <span className="text-sm text-neutral-400 font-medium">Click any image to enlarge and view session highlights</span>
+                        <span className="text-[10px] font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>Event Highlights</span>
+                        <span className="text-sm text-neutral-300 font-medium">Click any image to enlarge and view session highlights</span>
                     </div>
                     <PhotoGrid photos={techathonPhotos} accentColor={ACCENT} onSelect={setSelectedPhoto} />
                 </div>
 
-                <p className="text-[11px] text-neutral-600 font-medium text-center">
+                <p className="text-xs text-neutral-400 font-medium text-center">
                     More details will be shared with registered teams closer to each round.
                 </p>
             </ModalShell>

@@ -2,9 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, PanInfo, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { FiLinkedin, FiMail } from "react-icons/fi";
+import { FiLinkedin } from "react-icons/fi";
+import { TextDecode } from "@/modules/home/components/text-decode";
+import { MagneticWrap } from "@/modules/home/components/magnetic-button";
 
 export const featuredAlumni = [
   {
@@ -25,7 +27,7 @@ export const featuredAlumni = [
     image: "/images/alumni/Hero/Amit%20Chadha.jpg",
     year: "Batch of 1996",
     linkedin: "https://www.linkedin.com/in/amit-chadha-1b6aa8/",
-    readMore: " https://www.ltts.com/about-us/board-of-directors/mr-amit-chadha",
+    readMore: "https://www.ltts.com/about-us/board-of-directors/mr-amit-chadha",
   },
   {
     name: "Jaya Singh",
@@ -35,13 +37,19 @@ export const featuredAlumni = [
     image: "/images/alumni/Hero/Jaya%20Singh%20Panda.jpg",
     year: "Batch of 1989",
     linkedin: "https://www.linkedin.com/in/jaya-singh-panda-8084671/",
-    readMore: " https://www.mjunction.in/jaya-singh-panda%20/",
+    readMore: "https://www.mjunction.in/jaya-singh-panda%20/",
   }
 ];
 
 export function AlumniHero() {
   const [activeFeatured, setActiveFeatured] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
+
+  // #9 Velocity tilt on portrait drag
+  const dragX = useMotionValue(0);
+  const dragVelocity = useVelocity(dragX);
+  const rawTilt = useTransform(dragVelocity, [-1200, 0, 1200], [-3.5, 0, 3.5]);
+  const dragTilt = useSpring(rawTilt, { stiffness: 280, damping: 26 });
 
   useEffect(() => {
     if (isHovered) return;
@@ -60,6 +68,15 @@ export function AlumniHero() {
     setActiveFeatured((prev) => (prev - 1 + featuredAlumni.length) % featuredAlumni.length);
   };
 
+  // Tip 4: Rubber-band swipe/drag gesture on portrait
+  const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x < -45 || info.velocity.x < -280) {
+      nextProfile();
+    } else if (info.offset.x > 45 || info.velocity.x > 280) {
+      prevProfile();
+    }
+  };
+
   const currentAlumnus = featuredAlumni[activeFeatured];
 
   return (
@@ -76,7 +93,7 @@ export function AlumniHero() {
       <div className="flex items-center justify-center mb-8 lg:hidden relative z-10 w-full">
         <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/5 backdrop-blur-sm">
           <span className="text-[#2DD4BF] text-[10px] font-black uppercase tracking-[0.3em]">
-            Distinguished Alumni
+            <TextDecode text="Distinguished Alumni" immediate />
           </span>
         </div>
       </div>
@@ -86,16 +103,15 @@ export function AlumniHero() {
           <AnimatePresence mode="wait">
             <motion.div
               key={`info-${activeFeatured}`}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0, y: 10, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } }}
+              exit={{ opacity: 0, y: -8, filter: "blur(4px)", transition: { duration: 0.13, ease: "easeIn" } }}
               className="space-y-8 flex flex-col items-center lg:items-start text-center lg:text-left"
             >
               <div className="hidden lg:flex items-center lg:justify-start gap-4">
                 <div className="inline-flex items-center px-4 py-1.5 rounded-full border border-[#2DD4BF]/30 bg-[#2DD4BF]/5 backdrop-blur-sm">
                   <span className="text-[#2DD4BF] text-[10px] font-black uppercase tracking-[0.3em]">
-                    Distinguished Alumni
+                    <TextDecode text="Distinguished Alumni" immediate />
                   </span>
                 </div>
               </div>
@@ -104,58 +120,78 @@ export function AlumniHero() {
                 {currentAlumnus.name} <span className="text-[#2DD4BF]">{currentAlumnus.lastName}</span>
               </h1>
 
-              <p className="text-lg md:text-xl text-neutral-400 max-w-xl leading-relaxed font-medium">
+              <p className="text-lg md:text-xl text-neutral-300 max-w-xl leading-relaxed font-medium">
                 {currentAlumnus.description}
               </p>
 
+              {/* Magnetic CTA (#3) */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-4">
-                <a
-                  href={currentAlumnus.readMore}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-8 py-4 rounded-full bg-white text-[#080808] font-black uppercase tracking-widest text-xs hover:bg-[#2DD4BF] hover:shadow-[0_0_30px_rgba(45,212,191,0.5)] transition-all duration-500 transform hover:-translate-y-1"
-                  onMouseEnter={() => setIsHovered(true)}
-                  onMouseLeave={() => setIsHovered(false)}
-                >
-                  Read More
-                  <ArrowUpRight className="w-4 h-4 text-[#080808]" />
-                </a>
+                <MagneticWrap>
+                  {(labelStyle) => (
+                    <a
+                      href={currentAlumnus.readMore.trim()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-8 py-4 rounded-full bg-white text-[#080808] font-black uppercase tracking-widest text-xs hover:bg-[#2DD4BF] hover:shadow-[0_0_30px_rgba(45,212,191,0.5)] transition-all duration-200 active:scale-x-[1.02] active:scale-y-[0.97]"
+                      onMouseEnter={() => setIsHovered(true)}
+                      onMouseLeave={() => setIsHovered(false)}
+                    >
+                      <motion.span style={labelStyle} className="inline-flex items-center gap-2">
+                        Read Full Bio
+                        <ArrowUpRight className="w-4 h-4 text-[#080808]" />
+                      </motion.span>
+                    </a>
+                  )}
+                </MagneticWrap>
               </div>
             </motion.div>
           </AnimatePresence>
         </div>
 
         <div className="flex flex-col items-center gap-8 order-1 lg:order-2">
-          <div className="relative w-full max-w-md">
+          <div className="relative w-full max-w-md touch-pan-y">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`image-${activeFeatured}`}
-                initial={{ opacity: 0, scale: 0.9, rotate: -2 }}
-                animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                exit={{ opacity: 0, scale: 0.9, rotate: 2 }}
-                transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 shadow-2xl group cursor-pointer"
+                drag="x"
+                style={{ x: dragX, rotate: dragTilt }}
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.25}
+                whileDrag={{ scale: 1.02 }}
+                onDragStart={() => setIsHovered(true)}
+                onDragEnd={handleDragEnd}
+                initial={{ opacity: 0, scale: 0.95, filter: "blur(6px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.26, ease: [0.16, 1, 0.3, 1] } }}
+                exit={{ opacity: 0, scale: 0.96, filter: "blur(6px)", transition: { duration: 0.13, ease: "easeIn" } }}
+                className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-white/10 shadow-2xl group cursor-grab active:cursor-grabbing"
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
               >
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/80 to-transparent z-10 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-500"></div>
-                <div className="absolute inset-0 bg-[#1A1A1A]"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/30 to-transparent z-10 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div className="absolute inset-0 shimmer-surface"></div>
                 <Image
                   src={currentAlumnus.image}
-                  alt={currentAlumnus.name}
+                  alt={`${currentAlumnus.name} ${currentAlumnus.lastName}`}
                   fill
+                  draggable={false}
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover group-hover:scale-[1.05] transition-transform duration-1000 ease-out relative z-0"
+                  className="object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out relative z-0"
                   priority
                 />
 
-                <div className="absolute bottom-6 left-6 right-6 z-20 flex justify-between items-end translate-y-0 opacity-100 lg:translate-y-4 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 transition-all duration-500">
+                <div className="absolute bottom-6 left-6 right-6 z-20 flex justify-between items-end translate-y-0 opacity-100 lg:translate-y-4 lg:opacity-0 lg:group-hover:translate-y-0 lg:group-hover:opacity-100 transition-all duration-300">
                   <div>
                     <p className="text-[#2DD4BF] text-xs font-bold uppercase tracking-widest mb-1">{currentAlumnus.role}</p>
                     <p className="text-white text-lg font-medium">{currentAlumnus.name} {currentAlumnus.lastName}</p>
                   </div>
                   <div className="flex gap-3">
-                    <a href={currentAlumnus.linkedin} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white transition-all duration-300 hover:border-[#2DD4BF]/40 hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]">
+                    <a
+                      href={currentAlumnus.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${currentAlumnus.name} ${currentAlumnus.lastName} on LinkedIn`}
+                      className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-black/50 text-white transition-all duration-200 hover:border-[#2DD4BF]/60 hover:bg-[#2DD4BF]/20 hover:text-[#2DD4BF]"
+                    >
                       <FiLinkedin size={18} />
                     </a>
                   </div>
@@ -164,32 +200,50 @@ export function AlumniHero() {
             </AnimatePresence>
           </div>
 
-          {/* Navigation Buttons */}
-          <div className="flex items-center gap-4">
-            <button
+          {/* Navigation Buttons — anticipation wind-up, ease-in-out glide & zero bounce */}
+          <div className="flex items-center gap-3">
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.93, x: -2 }}
               onClick={prevProfile}
-              className="p-4 rounded-full border border-white/10 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/5 transition-all group"
-              aria-label="Previous profile"
+              className="min-w-[44px] min-h-[44px] p-3.5 rounded-full border border-white/15 hover:border-[#2DD4BF]/60 hover:bg-[#2DD4BF]/10 transition-colors duration-200 group cursor-pointer"
+              aria-label="Previous distinguished alumnus"
             >
-              <ChevronLeft className="w-5 h-5 text-neutral-400 group-hover:text-[#2DD4BF] transition-colors" />
-            </button>
+              <ChevronLeft className="w-5 h-5 text-neutral-300 group-hover:text-[#2DD4BF] transition-colors" />
+            </motion.button>
 
-            <div className="flex items-center gap-2 px-4">
-              {featuredAlumni.map((_, i) => (
-                <div
-                  key={i}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${i === activeFeatured ? 'w-8 bg-[#2DD4BF]' : 'w-2 bg-white/10'}`}
-                />
+            <div className="flex items-center gap-1 px-2">
+              {featuredAlumni.map((item, i) => (
+                <motion.button
+                  type="button"
+                  key={item.name}
+                  whileTap={{ scaleX: 1.08, scaleY: 0.92 }}
+                  onClick={() => setActiveFeatured(i)}
+                  aria-label={`View profile of ${item.name} ${item.lastName}`}
+                  className="p-2 flex items-center justify-center cursor-pointer rounded-full"
+                >
+                  {i === activeFeatured ? (
+                    <motion.span
+                      layoutId="alumni-hero-active-dot"
+                      transition={{ duration: 0.24, ease: [0.4, 0, 0.2, 1] }}
+                      className="block h-1.5 w-8 rounded-full bg-[#2DD4BF]"
+                    />
+                  ) : (
+                    <span className="block h-1.5 w-2 rounded-full bg-white/25 hover:bg-white/50 transition-colors" />
+                  )}
+                </motion.button>
               ))}
             </div>
 
-            <button
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.93, x: 2 }}
               onClick={nextProfile}
-              className="p-4 rounded-full border border-white/10 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/5 transition-all group"
-              aria-label="Next profile"
+              className="min-w-[44px] min-h-[44px] p-3.5 rounded-full border border-white/15 hover:border-[#2DD4BF]/60 hover:bg-[#2DD4BF]/10 transition-colors duration-200 group cursor-pointer"
+              aria-label="Next distinguished alumnus"
             >
-              <ChevronRight className="w-5 h-5 text-neutral-400 group-hover:text-[#2DD4BF] transition-colors" />
-            </button>
+              <ChevronRight className="w-5 h-5 text-neutral-300 group-hover:text-[#2DD4BF] transition-colors" />
+            </motion.button>
           </div>
         </div>
       </div>

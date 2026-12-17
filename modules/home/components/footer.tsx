@@ -1,8 +1,7 @@
 import Link from 'next/link';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import Image from 'next/image';
+import { Mail, MapPin } from 'lucide-react';
 import { FaGithub, FaInstagram, FaLinkedin } from "react-icons/fa";
-
-
 
 export const Footer = () => {
     return (
@@ -18,7 +17,13 @@ export const Footer = () => {
                     {/* Brand Section */}
                     <div className="col-span-1 sm:col-span-2 lg:col-span-1">
                         <div className="flex items-center gap-3 mb-4 md:mb-6">
-                            <img src="/home/logo.png" alt="ECE SOC Logo" className="w-10 h-10 md:w-12 md:h-12 bg-white border border-white rounded-full" />
+                            <Image
+                                src="/home/logo.png"
+                                alt="ECE SOC Logo"
+                                width={48}
+                                height={48}
+                                className="w-10 h-10 md:w-12 md:h-12 bg-white border border-white rounded-full"
+                            />
                             <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
                                 ECESOC
                             </h2>
@@ -27,14 +32,32 @@ export const Footer = () => {
                             The official departmental society of Electronics and Communication Engineering at BIT Mesra.
                         </p>
                         <div className="flex gap-4">
-                            <Link href="https://www.instagram.com/ecesociety/" target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-400 hover:text-[#2DD4BF] transition-colors">
-                                <FaInstagram size={28} />
+                            <Link
+                                href="https://www.instagram.com/ecesociety/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="ECE Society on Instagram"
+                                className="p-2.5 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-300 hover:text-[#2DD4BF] transition-colors duration-200"
+                            >
+                                <FaInstagram size={24} />
                             </Link>
-                            <Link href="https://linkedin.com/company/ece-society-bit-mesra" target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-400 hover:text-[#2DD4BF] transition-colors">
-                                <FaLinkedin size={28} />
+                            <Link
+                                href="https://linkedin.com/company/ece-society-bit-mesra"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="ECE Society on LinkedIn"
+                                className="p-2.5 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-300 hover:text-[#2DD4BF] transition-colors duration-200"
+                            >
+                                <FaLinkedin size={24} />
                             </Link>
-                            <Link href="https://github.com/ecesoc" target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-400 hover:text-[#2DD4BF] transition-colors">
-                                <FaGithub size={28} />
+                            <Link
+                                href="https://github.com/ecesoc"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="ECE Society on GitHub"
+                                className="p-2.5 bg-white/5 rounded-full hover:bg-[#2DD4BF]/20 text-neutral-300 hover:text-[#2DD4BF] transition-colors duration-200"
+                            >
+                                <FaGithub size={24} />
                             </Link>
                         </div>
                     </div>
@@ -49,11 +72,10 @@ export const Footer = () => {
                                 { label: 'Events', href: '/events' },
                                 { label: 'Our Team', href: '/team' },
                                 { label: 'Alumni', href: '/alumni' }
-
                             ].map((item) => (
                                 <li key={item.label}>
-                                    <Link href={item.href} className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg transition-colors flex items-center gap-2 group py-1.5 md:py-0">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF] opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <Link href={item.href} className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg transition-colors duration-150 flex items-center gap-2 group py-1.5 md:py-0">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF] opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
                                         {item.label}
                                     </Link>
                                 </li>
@@ -73,8 +95,8 @@ export const Footer = () => {
                                 { label: 'BIT Mesra Official', href: 'https://www.bitmesra.ac.in/' },
                             ].map((item) => (
                                 <li key={item.label}>
-                                    <Link href={item.href} target={item.href.startsWith('http') || item.href.endsWith('.pdf') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg transition-colors flex items-center gap-2 group py-1.5 md:py-0">
-                                        <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF] opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    <Link href={item.href} target={item.href.startsWith('http') || item.href.endsWith('.pdf') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg transition-colors duration-150 flex items-center gap-2 group py-1.5 md:py-0">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF] opacity-0 group-hover:opacity-100 transition-opacity duration-150" />
                                         {item.label}
                                     </Link>
                                 </li>
@@ -96,21 +118,20 @@ export const Footer = () => {
                             </li>
                             <li className="flex items-center gap-4">
                                 <Mail className="text-[#2DD4BF] shrink-0" size={24} />
-                                <a href="mailto:ecesoc@bitmesra.ac.in" className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg break-all transition-colors">
+                                <a href="mailto:ecesoc@bitmesra.ac.in" className="text-neutral-400 hover:text-[#2DD4BF] text-base md:text-lg break-all transition-colors duration-150">
                                     ecesoc@bitmesra.ac.in
                                 </a>
                             </li>
-
                         </ul>
                     </div>
                 </div>
 
-                {/* Bottom Bar */}
+                {/* Bottom Bar — Tip 19: AA readable contrast */}
                 <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-4">
-                    <p className="text-neutral-500 text-[10px] md:text-xs text-center md:text-left">
+                    <p className="text-neutral-400 text-xs text-center md:text-left">
                         &copy; {new Date().getFullYear()} ECE Society, BIT Mesra. All rights reserved.
                     </p>
-                    <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-[10px] md:text-xs text-neutral-500 mt-2 md:mt-0">
+                    <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs text-neutral-400 mt-2 md:mt-0">
                         <Link href="#" className="hover:text-[#2DD4BF] transition-colors py-1">Privacy Policy</Link>
                         <Link href="#" className="hover:text-[#2DD4BF] transition-colors py-1">Terms of Service</Link>
                     </div>

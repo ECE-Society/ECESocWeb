@@ -10,6 +10,7 @@ import { ElectroquizModal } from './electroquiz-modal';
 import { ByteBattlesModal } from './byte-battles-modal';
 import { GenericEventModal } from './generic-event-modal';
 import { SectionReveal } from '@/modules/home/components/section-reveal';
+import { TextDecode } from '@/modules/home/components/text-decode';
 
 /* Map event IDs that have dedicated modals */
 type ModalId = 'bitotsav' | 'interninsights' | 'codeverse' | 'electroquiz' | 'bytebattles';
@@ -47,7 +48,7 @@ export function EventGrid() {
             {/* Section heading */}
             <SectionReveal className="mb-12 text-center flex flex-col items-center gap-6">
                 <span className="text-[#2DD4BF] font-black tracking-[0.3em] uppercase text-xs">
-                    Events &amp; Workshops
+                    <TextDecode text="Events & Workshops" />
                 </span>
                 <h2 className="text-5xl md:text-6xl lg:text-7xl font-black text-white leading-tight">
                     Explore Our <br />
@@ -58,13 +59,13 @@ export function EventGrid() {
                 </p>
             </SectionReveal>
 
-            {/* 3×3 grid with items-start so only the hovered card expands without stretching row siblings */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
+            {/* 3×3 grid with Tip 6 focus staging & items-start so only hovered card expands */}
+            <div className="focus-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-start">
                 {allGridEvents.map((event, i) => (
                     <EventCard
                         key={event.id}
                         event={event}
-                        delay={i * 0.07}
+                        delay={i * 0.05}
                         onCardClick={() => openModal(event)}
                     />
                 ))}

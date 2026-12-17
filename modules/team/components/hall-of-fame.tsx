@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { FiInstagram, FiLinkedin } from 'react-icons/fi';
 import Image from 'next/image';
 import { SectionReveal } from '@/modules/home/components/section-reveal';
+import { TextDecode } from '@/modules/home/components/text-decode';
 import { hallOfFame } from '../lib/data';
 interface HallOfFameMember {
   year: string;
@@ -27,13 +28,13 @@ interface HallOfFameCardProps {
 const HallOfFameCard = ({ member, hideYearBadge }: HallOfFameCardProps) => {
   return (
     <motion.div
-      whileHover={{ y: -10 }}
-      transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+      whileHover={{ y: -8 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="group h-full"
     >
       <div className="relative h-full overflow-hidden rounded-2xl border border-white/10 bg-[#090909]/90 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)] transition-all duration-500 hover:shadow-[0_35px_90px_-20px_rgba(45,212,191,0.28)] hover:border-[#2DD4BF]/30">
         <div className="relative h-full overflow-hidden">
-          <div className="relative aspect-4/5 overflow-hidden">
+          <div className="relative aspect-4/5 overflow-hidden shimmer-surface">
             <Image
               src={member.photo}
               alt={member.name}
@@ -54,18 +55,19 @@ const HallOfFameCard = ({ member, hideYearBadge }: HallOfFameCardProps) => {
             )}
 
             <div className="absolute inset-x-0 bottom-0 px-3 md:px-5 pb-3 md:pb-5 pt-16 md:pt-20">
-              <div className="-translate-y-2 lg:translate-y-0 transition-transform duration-300 lg:group-hover:-translate-y-2">
+              <div className="-translate-y-2 lg:translate-y-0 transition-transform duration-200 lg:group-hover:-translate-y-2 lg:group-focus-within:-translate-y-2">
                 <h3 className="text-base sm:text-xl md:text-2xl font-black text-white tracking-tight leading-tight">{member.name}</h3>
                 <p className="text-xs sm:text-sm md:text-base text-neutral-300 font-semibold mt-0.5 md:mt-1">{member.pastPosition}</p>
-                <p className="text-[9px] sm:text-[10px] md:text-xs text-neutral-400 font-medium mt-0.5">{member.tenure}</p>
+                <p className="text-[9px] sm:text-[10px] md:text-xs text-neutral-300 font-medium mt-0.5">{member.tenure}</p>
               </div>
-              <div className="mt-3 md:mt-4 flex items-center gap-2 md:gap-3 opacity-100 translate-y-0 lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-300">
+              <div className="mt-3 md:mt-4 flex items-center gap-2 md:gap-3 opacity-100 translate-y-0 lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 lg:group-focus-within:opacity-100 lg:group-focus-within:translate-y-0 transition-all duration-200 delay-[40ms]">
                 {member.social.instagram && (
                   <a
                     href={member.social.instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white transition-all duration-300 hover:border-[#2DD4BF]/40 hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                    aria-label={`${member.name} on Instagram`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-black/40 text-white transition-all duration-200 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/20 hover:text-[#2DD4BF]"
                   >
                     <FiInstagram size={18} />
                   </a>
@@ -75,7 +77,8 @@ const HallOfFameCard = ({ member, hideYearBadge }: HallOfFameCardProps) => {
                     href={member.social.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white transition-all duration-300 hover:border-[#2DD4BF]/40 hover:bg-[#2DD4BF]/15 hover:text-[#2DD4BF]"
+                    aria-label={`${member.name} on LinkedIn`}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/15 bg-black/40 text-white transition-all duration-200 hover:border-[#2DD4BF]/50 hover:bg-[#2DD4BF]/20 hover:text-[#2DD4BF]"
                   >
                     <FiLinkedin size={18} />
                   </a>
@@ -108,7 +111,7 @@ export const HallOfFame = () => {
         <div className="text-center mb-16">
           <div className="flex flex-col gap-6 items-center">
             <span className="text-[#2DD4BF] font-black tracking-[0.3em] uppercase text-xs">
-              Hall of Fame
+              <TextDecode text="Hall of Fame" />
             </span>
             <motion.h2
               initial={{ opacity: 0, y: 24 }}
@@ -143,7 +146,7 @@ export const HallOfFame = () => {
                         <p className="text-sm text-neutral-400">Leadership roles from 2022</p>
                       </div>
 
-                      <div className="flex flex-nowrap justify-end gap-6">
+                      <div className="focus-grid flex flex-nowrap justify-end gap-6">
                         {timelineMembers.filter((m) => m.year === '2022').map((member, idx, arr) => (
                           <div key={member.name} className="relative w-64 xl:w-72">
                             {/* connector to center - only show for the rightmost card (closest to timeline) */}
@@ -175,7 +178,7 @@ export const HallOfFame = () => {
                         <p className="text-sm text-neutral-400">Leadership roles from 2021</p>
                       </div>
 
-                      <div className="flex flex-nowrap gap-6 justify-start">
+                      <div className="focus-grid flex flex-nowrap gap-6 justify-start">
                         {timelineMembers.filter((m) => m.year === '2021').map((member, idx) => (
                           <div key={member.name} className="relative w-64 xl:w-72">
                             {/* connector to center - only show for the leftmost card (closest to timeline) */}
@@ -222,7 +225,7 @@ export const HallOfFame = () => {
                           </div>
 
                           {/* Flex container matching leadership card sizes */}
-                          <div className="flex gap-4 md:gap-6">
+                          <div className="focus-grid flex gap-4 md:gap-6">
                             {membersByYear[year].map((member, idx) => (
                               <motion.div
                                 key={`${member.name}-${member.year}-${idx}`}
@@ -252,7 +255,7 @@ export const HallOfFame = () => {
                       </div>
 
                       {/* 2 per row Grid */}
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="focus-grid grid grid-cols-2 gap-3">
                         {membersByYear[year].map((member, idx) => (
                           <motion.div
                             key={`${member.name}-${member.year}-${idx}`}

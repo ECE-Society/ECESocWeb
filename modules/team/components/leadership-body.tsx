@@ -18,14 +18,15 @@ export const LeadershipBody = () => {
         >
           Leadership <span className="text-[#2DD4BF]">Body</span>
         </motion.h2>
-        <div className="grid grid-cols-2 min-[530px]:grid-cols-3 min-[930px]:grid-cols-4 gap-3 min-[530px]:gap-6 min-[930px]:gap-8 xl:gap-14 px-2 sm:px-0">
+        <div className="focus-grid grid grid-cols-2 min-[530px]:grid-cols-3 min-[930px]:grid-cols-4 gap-3 min-[530px]:gap-6 min-[930px]:gap-8 xl:gap-14 px-2 sm:px-0">
           {leadershipBody.map((leader, index) => (
             <motion.div
               key={leader.name}
               className="w-full max-w-[280px] mx-auto"
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0.2, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: index * 0.05 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.35, delay: Math.min(index * 0.05, 0.35), ease: [0.16, 1, 0.3, 1] }}
             >
               <TeamMemberCard member={leader} priority={index < 4} />
             </motion.div>

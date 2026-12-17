@@ -21,7 +21,7 @@ export const Contributors = () => {
         <div className="overflow-hidden marquee-container">
           <div className="flex w-max marquee-track">
             {[0, 1].map((groupIndex) => (
-              <div key={groupIndex} className="flex gap-8 pr-8">
+              <div key={groupIndex} className="focus-grid flex gap-8 pr-8">
                 {contributors.map((contrib, index) => (
                   <div key={`${contrib.name}-${groupIndex}-${index}`} className="shrink-0 w-60 sm:w-70">
                     <TeamMemberCard member={contrib} />

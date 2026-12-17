@@ -47,7 +47,7 @@ export function ElectropolyModal({ open, onClose }: { open: boolean; onClose: ()
 
                 {/* Features */}
                 <div className="flex flex-col gap-3">
-                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>
+                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
                         What&apos;s in Store?
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -59,7 +59,7 @@ export function ElectropolyModal({ open, onClose }: { open: boolean; onClose: ()
                                     </div>
                                     <span className="text-sm font-bold text-white">{feat.title}</span>
                                 </div>
-                                <p className="text-xs text-neutral-400 leading-relaxed">{feat.desc}</p>
+                                <p className="text-xs text-neutral-300 leading-relaxed">{feat.desc}</p>
                             </div>
                         ))}
                     </div>
@@ -67,7 +67,7 @@ export function ElectropolyModal({ open, onClose }: { open: boolean; onClose: ()
 
                 {/* Phases */}
                 <div className="flex flex-col gap-4">
-                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>
+                    <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
                         How It Works · Phases
                     </span>
                     <div className="flex flex-col gap-6">
@@ -80,7 +80,7 @@ export function ElectropolyModal({ open, onClose }: { open: boolean; onClose: ()
                                 <div className="flex items-center gap-3 mb-3">
                                     <span className="text-2xl">{phase.emoji}</span>
                                     <div className="flex flex-col gap-0.5">
-                                        <span className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: `${phase.color}90` }}>
+                                        <span className="text-[9px] font-black uppercase tracking-[0.3em]" style={{ color: phase.color }}>
                                             Phase {phase.number}
                                         </span>
                                         <span className="text-base font-black uppercase tracking-wide text-white">{phase.name}</span>
@@ -103,13 +103,13 @@ export function ElectropolyModal({ open, onClose }: { open: boolean; onClose: ()
                 {/* Gallery */}
                 <div className="flex flex-col gap-4">
                     <div className="flex flex-col gap-0.5">
-                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: `${ACCENT}90` }}>Event Highlights</span>
-                        <span className="text-sm text-neutral-400 font-medium">Click any image to enlarge</span>
+                        <span className="text-[10px] lg:text-xs font-black uppercase tracking-[0.3em]" style={{ color: ACCENT }}>Event Highlights</span>
+                        <span className="text-sm text-neutral-300 font-medium">Click any image to enlarge</span>
                     </div>
                     <PhotoGrid photos={bitotsavPhotos} accentColor={ACCENT} onSelect={setSelectedPhoto} />
                 </div>
 
-                <p className="text-[11px] text-neutral-600 font-medium text-center">
+                <p className="text-xs text-neutral-400 font-medium text-center">
                     💥 Get ready to spark your strategy and{' '}
                     <span style={{ color: ACCENT }}>Electrify the Game!</span>
                 </p>

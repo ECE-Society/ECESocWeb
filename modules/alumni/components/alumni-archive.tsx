@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Search, X, RotateCcw } from "lucide-react";
+import { NumberOdometer } from "@/modules/home/components/number-odometer";
+import { MagneticWrap } from "@/modules/home/components/magnetic-button";
 
 const LinkedinIcon = ({ className }: { className?: string }) => (
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -15,12 +17,12 @@ const LinkedinIcon = ({ className }: { className?: string }) => (
 
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } }
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] } }
 };
 
 const staggerChildren = {
-  visible: { transition: { staggerChildren: 0.1 } }
+  visible: { transition: { staggerChildren: 0.05 } }
 };
 
 export const alumniList = [
@@ -461,14 +463,32 @@ export const alumniList = [
 
 export function AlumniArchive() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [lastClearedQuery, setLastClearedQuery] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(12);
+
+  const isSearchExpanded = searchFocused || searchQuery.length > 0;
 
   const filteredAlumni = alumniList.filter((alumni) =>
     alumni.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    alumni.year.toLowerCase().includes(searchQuery.toLowerCase())
+    alumni.year.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    alumni.company.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const displayedAlumni = filteredAlumni.slice(0, visibleCount);
+
+  // Tip 12: Instant clear with Undo option instead of friction/confirm
+  const handleClearSearch = () => {
+    if (!searchQuery) return;
+    setLastClearedQuery(searchQuery);
+    setSearchQuery("");
+  };
+
+  const handleUndoClear = () => {
+    if (!lastClearedQuery) return;
+    setSearchQuery(lastClearedQuery);
+    setLastClearedQuery(null);
+  };
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-16 md:pt-8 md:pb-24">
@@ -481,106 +501,179 @@ export function AlumniArchive() {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight">
             The <span className="text-[#2DD4BF]">Archive</span>
           </h2>
-          <p className="text-neutral-400 text-lg md:text-xl font-medium leading-relaxed">
+          <p className="text-neutral-300 text-lg md:text-xl font-medium leading-relaxed">
             Tracing the legacy of ECE Society excellence through decades of innovation.
           </p>
         </div>
 
-        <div className="relative w-full md:w-64 lg:w-80">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-500" />
-          <input
-            type="text"
-            placeholder="Search alumni..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-[#1A1A1A] border border-white/5 text-white placeholder:text-neutral-500 rounded-full py-3.5 pl-11 pr-4 focus:outline-none focus:border-[#2DD4BF]/50 focus:ring-1 focus:ring-[#2DD4BF]/50 transition-all text-sm"
-          />
+        {/* #8 Search expand: smoothly expands on focus/query and slides icon comfortably */}
+        <div className="flex flex-col items-end gap-2 w-full md:w-auto">
+          <div
+            className={`relative w-full transition-[width] duration-250 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+              isSearchExpanded ? "md:w-80 lg:w-96" : "md:w-56 lg:w-64"
+            }`}
+          >
+            <Search
+              className={`absolute top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none transition-all duration-200 ${
+                isSearchExpanded ? "left-4 text-[#2DD4BF]" : "left-4 text-neutral-400"
+              }`}
+            />
+            <input
+              type="text"
+              aria-label="Search alumni by name, batch, or company"
+              placeholder={isSearchExpanded ? "Search name, batch (e.g. K21), or company..." : "Search alumni..."}
+              value={searchQuery}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (e.target.value) setLastClearedQuery(null);
+              }}
+              className="w-full bg-[#1A1A1A] border border-white/10 text-white placeholder:text-neutral-400 rounded-full py-3.5 pl-11 pr-11 focus:border-[#2DD4BF]/60 transition-colors text-sm"
+            />
+            <AnimatePresence mode="wait">
+              {searchQuery && (
+                <motion.button
+                  key="clear-search"
+                  type="button"
+                  aria-label="Clear search query"
+                  onClick={handleClearSearch}
+                  initial={{ opacity: 0, scale: 0.75, filter: "blur(4px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.15, ease: "easeOut" } }}
+                  exit={{ opacity: 0, scale: 0.75, filter: "blur(4px)", transition: { duration: 0.08, ease: "easeIn" } }}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-white hover:bg-white/10 cursor-pointer transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </div>
+
+          <div className="flex items-center justify-between w-full px-2 text-xs text-neutral-400 min-h-[24px]">
+            <span>
+              Showing <NumberOdometer value={displayedAlumni.length} immediate className="text-neutral-200 font-semibold" /> of{' '}
+              <NumberOdometer value={filteredAlumni.length} immediate className="text-neutral-200 font-semibold" /> alumni
+            </span>
+            {lastClearedQuery && !searchQuery && (
+              <button
+                type="button"
+                onClick={handleUndoClear}
+                className="inline-flex items-center gap-1.5 text-[#2DD4BF] hover:underline font-semibold cursor-pointer"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Undo clear
+              </button>
+            )}
+          </div>
         </div>
       </motion.div>
 
-      {/* Alumni Cards Grid */}
+      {/* Alumni Cards Grid — #6 Stage Focus + #10 Filter Collapse */}
       {displayedAlumni.length > 0 ? (
         <motion.div
+          layout
           animate="visible"
           variants={staggerChildren}
-          className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5"
+          className="focus-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5"
         >
-          {displayedAlumni.map((alumni) => (
-            <motion.div
-              key={alumni.name}
-              variants={fadeUp}
-              className="group relative bg-[#1A1A1A] rounded-2xl border border-white/5 overflow-hidden hover:border-white/10 hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-all duration-500 ease-out flex flex-col"
-            >
-              <div className="relative w-full aspect-[4/3] sm:aspect-[5/4] md:aspect-[4/3] overflow-hidden bg-[#121212]">
+          <AnimatePresence mode="popLayout">
+            {displayedAlumni.map((alumni) => (
+              <motion.div
+                key={alumni.name}
+                layout
+                variants={fadeUp}
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1, transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] } }}
+                exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.12, ease: "easeIn" } }}
+                transition={{ layout: { duration: 0.24, ease: [0.4, 0, 0.2, 1] } }}
+                className="group relative bg-[#1A1A1A] rounded-2xl border border-white/10 overflow-hidden hover:border-[#2DD4BF]/30 hover:shadow-[0_8px_30px_rgb(0,0,0,0.5)] transition-colors duration-200 ease-out flex flex-col"
+              >
+              <div className="relative w-full aspect-[4/3] sm:aspect-[5/4] md:aspect-[4/3] overflow-hidden shimmer-surface">
                 <Image
                   src={alumni.image}
                   alt={alumni.name}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                  className="object-cover lg:group-hover:scale-105 transition-all duration-700 ease-out"
+                  className="object-cover lg:group-hover:scale-105 transition-transform duration-500 ease-out"
                 />
               </div>
               <div className="p-4 md:p-5 flex flex-col flex-grow">
                 <div className="mb-3">
-                  <p className="text-[#2DD4BF] text-[9px] md:text-[10px] font-black tracking-[0.2em] uppercase mb-0.5">{alumni.role}</p>
-                  <p className="text-white/70 text-[9px] md:text-[10px] font-bold tracking-[0.1em] uppercase">{alumni.company}</p>
+                  <p className="text-[#2DD4BF] text-[10px] font-black tracking-[0.2em] uppercase mb-0.5">{alumni.role}</p>
+                  <p className="text-neutral-300 text-[10px] font-bold tracking-[0.1em] uppercase">{alumni.company}</p>
                 </div>
                 <h3 className="text-lg md:text-xl font-black tracking-normal mb-4 text-white flex-grow">{alumni.name}</h3>
 
-                <div className="mt-auto grid grid-rows-[1fr] lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] delay-150">
+                <div className="mt-auto grid grid-rows-[1fr] lg:grid-rows-[0fr] lg:group-hover:grid-rows-[1fr] lg:group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]">
                   <div className="overflow-hidden min-h-0">
-                    <div className="flex items-center justify-between pt-3 border-t border-white/5 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-400 delay-200">
-                      <span className="text-xs md:text-sm text-neutral-500 font-medium">
+                    <div className="flex items-center justify-between pt-3 border-t border-white/10 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-200">
+                      <span className="text-xs md:text-sm text-neutral-300 font-medium">
                         {alumni.year}
                       </span>
-                      <div className="flex items-center gap-2 md:gap-3 px-2 md:px-3 py-1 md:py-1.5 bg-[#080808]/80 backdrop-blur-md border border-white/5 rounded-full">
-                        {alumni.linkedin ? (
-                          <a href={alumni.linkedin} target="_blank" rel="noopener noreferrer" className="text-neutral-400 hover:text-white transition-colors outline-none">
-                            <LinkedinIcon className="w-3.5 h-3.5" />
-                          </a>
-                        ) : (
-                          <button className="text-neutral-400 hover:text-white transition-colors outline-none">
-                            <LinkedinIcon className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </div>
+                      {alumni.linkedin && (
+                        <a
+                          href={alumni.linkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${alumni.name} on LinkedIn`}
+                          className="inline-flex items-center justify-center w-9 h-9 bg-[#080808]/80 backdrop-blur-md border border-white/15 rounded-full text-neutral-300 hover:text-[#2DD4BF] hover:border-[#2DD4BF]/50 transition-colors"
+                        >
+                          <LinkedinIcon className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
             </motion.div>
-          ))}
+            ))}
+          </AnimatePresence>
         </motion.div>
       ) : (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           className="flex flex-col items-center justify-center py-20 text-center space-y-6"
         >
-          <div className="w-20 h-20 rounded-full bg-[#1A1A1A] border border-white/5 flex items-center justify-center mb-2">
-            <Search className="w-8 h-8 text-neutral-500" />
+          <div className="w-20 h-20 rounded-full bg-[#1A1A1A] border border-white/10 flex items-center justify-center mb-2">
+            <Search className="w-8 h-8 text-neutral-400" />
           </div>
           <h3 className="text-2xl md:text-3xl font-black text-white">
-            Looks like we missed this alumni !
+            No matching alumni found for &ldquo;{searchQuery}&rdquo;
           </h3>
-          <p className="text-neutral-400 text-lg max-w-2xl leading-relaxed">
-            Please fill in the form below with their details, and we will cross-check and be happy to include them in the network
+          <p className="text-neutral-300 text-lg max-w-2xl leading-relaxed">
+            Try resetting your search or submit their details in the form below so we can include them in the network.
           </p>
+          <button
+            type="button"
+            onClick={handleClearSearch}
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#080808] font-black uppercase tracking-widest text-xs hover:bg-[#2DD4BF] transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Reset Search
+          </button>
         </motion.div>
       )}
 
       {visibleCount < filteredAlumni.length && (
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           className="mt-16 flex justify-center"
         >
-          <button
-            onClick={() => setVisibleCount((prev) => prev + 12)}
-            className="px-8 py-4 rounded-full border-2 border-white/10 text-white font-black uppercase tracking-widest text-xs hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/5 transition-all duration-500 transform hover:-translate-y-1 backdrop-blur-sm"
-          >
-            Load More
-          </button>
+          <MagneticWrap>
+            {(labelStyle) => (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((prev) => prev + 12)}
+                className="px-8 py-4 rounded-full border-2 border-white/15 text-white font-black uppercase tracking-widest text-xs hover:border-[#2DD4BF] hover:bg-[#2DD4BF]/10 transition-all duration-200 active:scale-x-[1.02] active:scale-y-[0.97] backdrop-blur-sm cursor-pointer"
+              >
+                <motion.span style={labelStyle} className="inline-block">
+                  Show More Alumni ({filteredAlumni.length - visibleCount} remaining)
+                </motion.span>
+              </button>
+            )}
+          </MagneticWrap>
         </motion.div>
       )}
     </section>

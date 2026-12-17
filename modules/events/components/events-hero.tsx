@@ -1,24 +1,26 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { TextDecode } from '@/modules/home/components/text-decode';
 
 export function EventsHero() {
     return (
         <section className="relative flex flex-col items-center justify-center text-center px-6 pt-48 pb-32 overflow-hidden">
             <div className="flex flex-col items-center gap-6 relative z-10">
+                {/* Tip 11 & Tip 9: Immediate readable copy with crisp fast settle */}
                 <motion.span
-                    initial={{ opacity: 0, y: 10 }}
+                    initial={{ opacity: 0.75, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                     className="text-[#2DD4BF] font-black tracking-[0.4em] uppercase text-xs mb-2"
                 >
-                    ECE Society · Events
+                    <TextDecode text="ECE Society · Events" immediate />
                 </motion.span>
 
                 <motion.h1
-                    initial={{ opacity: 0, scale: 0.95 }}
+                    initial={{ opacity: 0.85, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.9, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                     className="text-6xl md:text-8xl lg:text-9xl font-black uppercase tracking-tighter leading-[0.85]"
                 >
                     <span className="text-white">Our</span>{' '}
@@ -26,10 +28,10 @@ export function EventsHero() {
                 </motion.h1>
 
                 <motion.p
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0.75, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.9, delay: 0.3, ease: 'easeOut' }}
-                    className="text-neutral-400 text-lg md:text-xl font-medium max-w-2xl leading-relaxed mt-2"
+                    transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    className="text-neutral-300 text-lg md:text-xl font-medium max-w-2xl leading-relaxed mt-2"
                 >
                     Where circuits meet creativity. Explore the signature events crafted by the ECE Society
                     to challenge, inspire, and connect the engineering community.

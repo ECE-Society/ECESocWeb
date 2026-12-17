@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { PageAnimator } from '@/modules/blogs/components/page-animator';
 import Image from 'next/image';
 import { BlogProse } from '@/modules/blogs/components/blog-prose';
+import { ContributorStack } from '@/modules/blogs/components/contributor-stack';
 
 export default async function BlogPostPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -103,16 +104,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
                             {post.contributors && post.contributors.length > 0 && (
                                 <div className="pt-10 border-t border-outline-variant/10">
                                     <h3 className="font-headline text-lg font-bold text-white mb-6">Contributors</h3>
-                                    <div className="flex flex-wrap gap-6">
-                                        {post.contributors.map(contributor => (
-                                            <div key={contributor} className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-sm font-bold text-tertiary-fixed ring-1 ring-outline-variant/30">
-                                                    {contributor.charAt(0)}
-                                                </div>
-                                                <span className="text-sm text-on-surface-variant font-medium">{contributor}</span>
-                                            </div>
-                                        ))}
-                                    </div>
+                                    <ContributorStack contributors={post.contributors} />
                                 </div>
                             )}
 
