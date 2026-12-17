@@ -87,6 +87,7 @@ interface MockFindArgs {
         slug?: string;
         eventId?: string;
         status?: string | { in?: string[] };
+        OR?: Array<Record<string, unknown>>;
         participantEmail?: string;
         participantPhone?: string;
         registrationId?: string;
@@ -363,9 +364,21 @@ vi.mock('@/lib/db', () => {
             }),
             findMany: vi.fn(async ({ where }: MockFindArgs) => {
                 const statusFilter = typeof where.status === 'object' ? where.status?.in : undefined;
+                const now = Date.now();
                 return mockState.sheetSyncs.filter((s) => {
                     if (where.eventId && s.eventId !== where.eventId) return false;
                     if (statusFilter && !statusFilter.includes(s.status)) return false;
+                    if (where.OR) {
+                        const attempts = Number(s.attempts ?? 0);
+                        if (attempts >= 8) return false;
+                        const nextRetryAt = s.nextRetryAt instanceof Date ? s.nextRetryAt.getTime() : null;
+                        const updatedAt = s.updatedAt instanceof Date ? s.updatedAt.getTime() : 0;
+                        const isDuePendingOrFailed =
+                            (s.status === 'PENDING' || s.status === 'FAILED') &&
+                            (nextRetryAt === null || nextRetryAt <= now);
+                        const isStaleSyncing = s.status === 'SYNCING' && now - updatedAt >= 3 * 60 * 1000;
+                        return isDuePendingOrFailed || isStaleSyncing;
+                    }
                     return true;
                 });
             }),
@@ -822,5 +835,116 @@ describe('Admin Access, Event Lifecycle & Public Registration Flows', () => {
             { params: Promise.resolve({ id: created.user.id }) }
         );
         expect(delOtherRes.status).toBe(200);
+    });
+
+    it('uses Hobby-compatible cron schedule and auto-heals failed sheet syncs on traffic without sub-daily cron', async () => {
+        const fs = await import('node:fs');
+        const path = await import('node:path');
+        const vercelRaw = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8')) as {
+            crons?: Array<{ path: string; schedule: string }>;
+        };
+        const schedule = vercelRaw.crons?.[0]?.schedule ?? '';
+        // Vercel Hobby requires once-daily (fixed minute/hour) or no sub-daily wildcards like */10
+        expect(schedule).toMatch(/^\d+\s+\d+\s+\*\s+\*\s+\*$/);
+
+        const publicRegisterRoute = await import('@/app/api/events/[slug]/register/route');
+        const { syncRegistrationToSheet } = await import('@/modules/events/lib/sheets-sync');
+
+        mockState.events.push({
+            id: 'evt_heal',
+            title: 'Auto Heal Fest',
+            slug: 'auto-heal-fest',
+            status: 'PUBLISHED',
+            maxCapacity: 50,
+            allowDuplicateEmail: false,
+            allowDuplicatePhone: false,
+            registrationOpensAt: new Date(Date.now() - 60000),
+            registrationClosesAt: new Date(Date.now() + 86400000),
+            endDate: new Date(Date.now() + 86400000),
+            spreadsheetId: 'sheet_heal_123456789012345',
+            sheetTabName: 'Registrations',
+            sheetAutoSync: true,
+            sheetHeaderSyncedAt: new Date(),
+        });
+        mockState.forms.push({
+            id: 'frm_heal',
+            eventId: 'evt_heal',
+            schema: getDefaultEventFormFields(),
+            updatedAt: new Date(Date.now() - 5000),
+        });
+
+        // Simulate an earlier failed registration whose retry window is now due
+        mockState.registrations.push({
+            id: 'reg_old_failed',
+            registrationCode: 'ECESOC-2027-OLD001',
+            eventId: 'evt_heal',
+            participantName: 'Old Registrant',
+            participantEmail: 'old@bitmesra.ac.in',
+            participantPhone: '9000011111',
+            formData: {
+                full_name: 'Old Registrant',
+                email: 'old@bitmesra.ac.in',
+                phone: '9000011111',
+                college: 'BIT Mesra',
+            },
+            status: 'CONFIRMED',
+            registeredAt: new Date(Date.now() - 300000),
+        });
+        mockState.sheetSyncs.push({
+            id: 'sync_old',
+            registrationId: 'reg_old_failed',
+            eventId: 'evt_heal',
+            status: 'FAILED',
+            attempts: 1,
+            sheetRowNumber: null,
+            nextRetryAt: new Date(Date.now() - 1000),
+            updatedAt: new Date(Date.now() - 120000),
+        });
+
+        // Active SYNCING registration updated 5 seconds ago must be skipped to prevent race duplicates
+        mockState.registrations.push({
+            id: 'reg_active_sync',
+            registrationCode: 'ECESOC-2027-ACT001',
+            eventId: 'evt_heal',
+            participantName: 'Active Sync',
+            participantEmail: 'active@bitmesra.ac.in',
+            participantPhone: '9000022222',
+            formData: {},
+            status: 'CONFIRMED',
+            registeredAt: new Date(),
+        });
+        mockState.sheetSyncs.push({
+            id: 'sync_active',
+            registrationId: 'reg_active_sync',
+            eventId: 'evt_heal',
+            status: 'SYNCING',
+            attempts: 1,
+            sheetRowNumber: null,
+            nextRetryAt: null,
+            updatedAt: new Date(),
+        });
+        const skipActive = await syncRegistrationToSheet('reg_active_sync');
+        expect(skipActive.status).toBe('SKIPPED');
+
+        // New registration succeeds and its after() handler auto-heals reg_old_failed too
+        const regRes = await publicRegisterRoute.POST(
+            new NextRequest('http://localhost/api/events/auto-heal-fest/register', {
+                method: 'POST',
+                body: JSON.stringify({
+                    full_name: 'Fresh Student',
+                    email: 'fresh@bitmesra.ac.in',
+                    phone: '9000033333',
+                    college: 'BIT Mesra',
+                }),
+            }),
+            { params: Promise.resolve({ slug: 'auto-heal-fest' }) }
+        );
+        expect(regRes.status).toBe(201);
+
+        // Allow mocked after() async callback to complete
+        await new Promise((r) => setTimeout(r, 40));
+
+        expect(mockState.sheetSyncs.find((s) => s.registrationId === 'reg_old_failed')?.status).toBe('SYNCED');
+        expect(mockState.sheetSyncs.find((s) => s.eventId === 'evt_heal' && s.registrationId !== 'reg_old_failed' && s.registrationId !== 'reg_active_sync')?.status).toBe('SYNCED');
     });
 });

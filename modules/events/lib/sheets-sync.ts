@@ -244,6 +244,16 @@ export async function syncRegistrationToSheet(registrationId: string): Promise<{
         return { status: 'SYNCED' };
     }
 
+    // Prevent concurrent after() workers from racing on the same in-flight registration sync
+    const STALE_SYNCING_MS = 2 * 60 * 1000;
+    if (
+        sheetSync?.status === 'SYNCING' &&
+        sheetSync.updatedAt &&
+        Date.now() - sheetSync.updatedAt.getTime() < STALE_SYNCING_MS
+    ) {
+        return { status: 'SKIPPED' };
+    }
+
     if (!event.spreadsheetId || !event.sheetAutoSync) {
         await prisma.sheetSync.upsert({
             where: { registrationId },
@@ -350,19 +360,29 @@ export async function syncRegistrationToSheet(registrationId: string): Promise<{
 }
 
 /**
- * Retries all due PENDING or FAILED SheetSync rows (optionally scoped to an event).
+ * Retries all due PENDING or FAILED SheetSync rows (and recovers stale SYNCING rows).
  */
 export async function processDueSheetSyncs(options: { eventId?: string; forceAll?: boolean; limit?: number } = {}) {
     const now = new Date();
+    const staleSyncCutoff = new Date(now.getTime() - 3 * 60 * 1000);
     const dueSyncs = await prisma.sheetSync.findMany({
         where: {
             ...(options.eventId ? { eventId: options.eventId } : {}),
-            status: { in: ['PENDING', 'FAILED'] },
             ...(options.forceAll
-                ? {}
+                ? { status: { in: ['PENDING', 'FAILED', 'SYNCING'] } }
                 : {
-                      OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }],
-                      attempts: { lt: 8 },
+                      OR: [
+                          {
+                              status: { in: ['PENDING', 'FAILED'] },
+                              attempts: { lt: 8 },
+                              AND: [{ OR: [{ nextRetryAt: null }, { nextRetryAt: { lte: now } }] }],
+                          },
+                          {
+                              status: 'SYNCING',
+                              updatedAt: { lte: staleSyncCutoff },
+                              attempts: { lt: 8 },
+                          },
+                      ],
                   }),
         },
         orderBy: { createdAt: 'asc' },

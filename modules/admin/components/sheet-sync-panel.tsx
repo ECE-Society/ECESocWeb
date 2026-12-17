@@ -119,7 +119,10 @@ export function SheetSyncPanel({ eventId }: { eventId: string }) {
     if (!data) return null;
 
     return (
-        <section className="rounded-3xl border border-white/10 bg-[#111]/90 p-6 sm:p-8 space-y-6">
+        <section
+            id="google-sheets-sync"
+            className="scroll-mt-28 rounded-3xl border border-white/10 bg-[#111]/90 p-6 sm:p-8 space-y-6"
+        >
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-2xl bg-[#2DD4BF]/10 border border-[#2DD4BF]/25 flex items-center justify-center text-[#2DD4BF]">

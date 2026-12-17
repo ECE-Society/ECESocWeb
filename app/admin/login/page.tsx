@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2, Lock } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock } from 'lucide-react';
 
 export default function AdminLoginPage() {
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -74,16 +75,27 @@ export default function AdminLoginPage() {
                         <label htmlFor="admin-password" className="block text-xs font-bold uppercase tracking-wider text-neutral-300 mb-1.5">
                             Password
                         </label>
-                        <input
-                            id="admin-password"
-                            type="password"
-                            required
-                            autoComplete="current-password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter password"
-                            className="w-full bg-[#161616] border border-white/10 rounded-full px-4 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-[#2DD4BF]/60"
-                        />
+                        <div className="relative">
+                            <input
+                                id="admin-password"
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                autoComplete="current-password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                placeholder="Enter password"
+                                className="w-full bg-[#161616] border border-white/10 rounded-full pl-4 pr-12 py-3 text-sm text-white placeholder:text-neutral-500 focus:border-[#2DD4BF]/60"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                aria-pressed={showPassword}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-full text-neutral-400 hover:text-[#2DD4BF] transition-colors cursor-pointer"
+                            >
+                                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                        </div>
                     </div>
 
                     {error && (

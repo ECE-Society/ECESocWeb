@@ -255,6 +255,13 @@ export function EventEditor({ initialData }: { initialData?: EventEditorData }) 
                         <Users className="w-3.5 h-3.5 text-[#2DD4BF]" />
                         Registrations &amp; Sheets
                     </Link>
+                    <a
+                        href="#google-sheets-sync"
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2DD4BF]/10 border border-[#2DD4BF]/30 text-[#2DD4BF] text-xs font-bold uppercase tracking-wider hover:bg-[#2DD4BF]/20 transition-colors"
+                    >
+                        <FileSpreadsheet className="w-3.5 h-3.5" />
+                        Connect Google Sheet ↓
+                    </a>
                     {form.status !== 'DRAFT' && (
                         <Link
                             href={`/events/${form.slug}`}
@@ -273,6 +280,18 @@ export function EventEditor({ initialData }: { initialData?: EventEditorData }) 
                         <Copy className="w-3.5 h-3.5" />
                         Duplicate
                     </button>
+                </div>
+            )}
+
+            {!isEdit && (
+                <div className="p-4 rounded-2xl border border-[#2DD4BF]/25 bg-[#2DD4BF]/10 text-xs text-neutral-200 flex items-center gap-3">
+                    <FileSpreadsheet className="w-4 h-4 text-[#2DD4BF] shrink-0" />
+                    <span>
+                        Fill in the basic event details below and click{' '}
+                        <strong className="text-white">Create Event &amp; Open Builder</strong>. On the next screen,
+                        you&apos;ll see the <strong className="text-[#2DD4BF]">Google Sheets Synchronization</strong>{' '}
+                        panel and <strong className="text-white">Form Builder</strong> for this event.
+                    </span>
                 </div>
             )}
 

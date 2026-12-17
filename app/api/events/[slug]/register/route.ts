@@ -6,7 +6,7 @@ import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { handleApiError } from '@/lib/api-utils';
 import { computeRegistrationAvailability } from '@/modules/events/lib/event-queries';
 import { validateDynamicSubmission } from '@/modules/events/lib/registration-validator';
-import { syncRegistrationToSheet } from '@/modules/events/lib/sheets-sync';
+import { syncRegistrationToSheet, processDueSheetSyncs } from '@/modules/events/lib/sheets-sync';
 import type { FormFieldDefinition } from '@/modules/events/lib/form-schema';
 
 function generateRegistrationCode(): string {
@@ -159,10 +159,15 @@ export async function POST(
             { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
         );
 
-        // Non-blocking background sync via Next.js after() — registration never blocks on Google Sheets
+        // Non-blocking background sync via Next.js after() — also heals due retries without high-frequency cron
         if (created.shouldSync) {
             after(async () => {
-                await syncRegistrationToSheet(created.registration.id);
+                try {
+                    await syncRegistrationToSheet(created.registration.id);
+                    await processDueSheetSyncs({ eventId: created.registration.eventId, limit: 5 });
+                } catch (syncErr) {
+                    console.error('[SheetSync after() error]', syncErr);
+                }
             });
         }
 

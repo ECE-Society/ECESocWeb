@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdminSession } from '@/lib/auth';
 import { handleApiError } from '@/lib/api-utils';
-import { getServiceAccountConfig } from '@/modules/events/lib/sheets-sync';
+import { getServiceAccountConfig, processDueSheetSyncs } from '@/modules/events/lib/sheets-sync';
 
 export async function GET(
     _req: NextRequest,
@@ -50,6 +50,16 @@ export async function GET(
         }, {});
 
         const config = getServiceAccountConfig();
+
+        if (config.configured && event.spreadsheetId && event.sheetAutoSync && ((counts.PENDING || 0) > 0 || (counts.FAILED || 0) > 0)) {
+            after(async () => {
+                try {
+                    await processDueSheetSyncs({ eventId: id, limit: 10 });
+                } catch (syncErr) {
+                    console.error('[SheetSync status after() error]', syncErr);
+                }
+            });
+        }
 
         return NextResponse.json({
             event,
