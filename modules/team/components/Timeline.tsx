@@ -41,29 +41,6 @@ const timelineData = [
   },
 ];
 
-const iconForRole = (role: string) => {
-  switch (role) {
-    case 'President':
-      return (
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M12 14l-3 3 7-7-3 3V5" />
-        </svg>
-      );
-    case 'Vice President':
-      return (
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M4 12h16M12 4v16" />
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-white" fill="none" stroke="currentColor" strokeWidth="2">
-          <circle cx="12" cy="12" r="4" />
-        </svg>
-      );
-  }
-};
-
 const socialIcon = (social: { instagram?: string; github?: string; gmail?: string; linkedin?: string }, isLeft: boolean = false) => {
   return (
     <div className={`mt-6 flex flex-wrap items-center gap-3 ${isLeft ? 'sm:justify-end justify-start' : 'justify-start'}`}>

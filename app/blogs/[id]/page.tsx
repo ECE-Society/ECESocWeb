@@ -1,15 +1,17 @@
 import Link from 'next/link';
 import { getBlogById } from '@/modules/blogs/lib/data';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, FileDown } from 'lucide-react';
 import { PageAnimator } from '@/modules/blogs/components/page-animator';
 import Image from 'next/image';
 import { BlogProse } from '@/modules/blogs/components/blog-prose';
 import { ContributorStack } from '@/modules/blogs/components/contributor-stack';
 
+export const dynamic = 'force-dynamic';
+
 export default async function BlogPostPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    const post = getBlogById(id);
+    const post = await getBlogById(id);
 
     if (!post) {
         notFound();
@@ -100,6 +102,19 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
                     <div className="w-full max-w-4xl mx-auto">
                         <section className="w-full space-y-2">
                             <BlogProse content={post!.content} />
+
+                            {post.pdfUrl && (
+                                <div className="pt-8">
+                                    <a
+                                        href={post.pdfUrl}
+                                        download
+                                        className="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-[#2DD4BF]/15 border border-[#2DD4BF]/35 text-[#2DD4BF] text-xs font-black uppercase tracking-widest hover:bg-[#2DD4BF] hover:text-[#080808] transition-colors"
+                                    >
+                                        <FileDown className="w-4 h-4" />
+                                        Download Original PDF
+                                    </a>
+                                </div>
+                            )}
 
                             {post.contributors && post.contributors.length > 0 && (
                                 <div className="pt-10 border-t border-outline-variant/10">

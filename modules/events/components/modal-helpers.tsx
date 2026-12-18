@@ -74,11 +74,10 @@ export function PhotoLightbox({
 /* ── Shared photo grid — Tip 6 (.focus-grid) ── */
 export function PhotoGrid({
     photos,
-    accentColor,
     onSelect,
 }: {
     photos: { src: string; alt: string }[];
-    accentColor: string;
+    accentColor?: string;
     onSelect: (src: string) => void;
 }) {
     return (

@@ -1,11 +1,14 @@
 import { EventsHero } from '@/modules/events/components/events-hero';
+import { LiveEventsSection } from '@/modules/events/components/live-events-section';
 import { FlagshipCard } from '@/modules/events/components/flagship-card';
 import { EventGrid } from '@/modules/events/components/event-grid';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
     title: 'Events | ECE Society – BIT Mesra',
     description:
-        'Explore all ECE Society events and workshops — from flagship hackathons to hands-on technical sessions.',
+        'Explore all ECE Society events and workshops — register for upcoming events or browse flagship hackathons and past sessions.',
 };
 
 export default function EventsPage() {
@@ -20,12 +23,15 @@ export default function EventsPage() {
             {/* Hero */}
             <EventsHero />
 
-            {/* Flagship */}
+            {/* Live & Upcoming DB Events */}
+            <LiveEventsSection />
+
+            {/* Preserved Flagship Showcase */}
             <section className="relative px-6 md:px-12 lg:px-20 pt-10 md:pt-16 lg:pt-20 pb-16 max-w-[1600px] mx-auto">
                 <FlagshipCard />
             </section>
 
-            {/* Events & Workshops grid */}
+            {/* Preserved Past Events & Workshops archive grid */}
             <section className="relative px-6 md:px-12 lg:px-20 pb-40 max-w-[1600px] mx-auto">
                 <EventGrid />
             </section>

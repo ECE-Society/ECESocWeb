@@ -144,7 +144,7 @@ export const FacultyTestimonials = () => {
                                     {/* Quote Text */}
                                     <div className="absolute top-0 left-0 right-0 bottom-[150px] sm:bottom-[160px] md:bottom-[180px] flex flex-col px-6 sm:px-10 md:px-16 pt-12 pb-4 overflow-y-auto no-scrollbar">
                                         <p className="text-sm sm:text-base md:text-lg lg:text-xl font-medium text-white/95 leading-relaxed italic max-w-3xl text-left mx-auto w-full my-auto select-none">
-                                            "{testimonials[currentIndex].quote}"
+                                            &ldquo;{testimonials[currentIndex].quote}&rdquo;
                                         </p>
                                     </div>
 

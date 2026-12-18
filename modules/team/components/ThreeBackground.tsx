@@ -7,13 +7,14 @@ export default function ThreeBackground() {
   const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const mountNode = mountRef.current;
     // Check if device is mobile
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-    if (isMobile || !mountRef.current) {
+    if (isMobile || !mountNode) {
       // Simple static background for mobile
-      if (mountRef.current) {
-        mountRef.current.style.background = 'linear-gradient(45deg, #667eea 0%, #764ba2 100%)';
+      if (mountNode) {
+        mountNode.style.background = 'linear-gradient(45deg, #667eea 0%, #764ba2 100%)';
       }
       return;
     }
@@ -25,7 +26,7 @@ export default function ThreeBackground() {
 
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setClearColor(0x000000, 0); // Transparent background
-    mountRef.current.appendChild(renderer.domElement);
+    mountNode.appendChild(renderer.domElement);
 
     // Create particles
     const particleCount = 100;
@@ -166,8 +167,8 @@ export default function ThreeBackground() {
     return () => {
       document.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
-      if (mountRef.current && renderer.domElement.parentNode === mountRef.current) {
-        mountRef.current.removeChild(renderer.domElement);
+      if (mountNode && renderer.domElement.parentNode === mountNode) {
+        mountNode.removeChild(renderer.domElement);
       }
       renderer.dispose();
     };

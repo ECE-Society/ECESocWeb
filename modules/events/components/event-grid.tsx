@@ -12,10 +12,6 @@ import { GenericEventModal } from './generic-event-modal';
 import { SectionReveal } from '@/modules/home/components/section-reveal';
 import { TextDecode } from '@/modules/home/components/text-decode';
 
-/* Map event IDs that have dedicated modals */
-type ModalId = 'bitotsav' | 'interninsights' | 'codeverse' | 'electroquiz' | 'bytebattles';
-const DEDICATED_MODALS = new Set<string>(['bitotsav', 'interninsights', 'codeverse', 'electroquiz', 'bytebattles']);
-
 export function EventGrid() {
     const [bitotsavOpen, setBitotsavOpen] = useState(false);
     const [internInsightsOpen, setInternInsightsOpen] = useState(false);

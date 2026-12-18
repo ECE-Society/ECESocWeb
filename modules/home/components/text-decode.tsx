@@ -25,7 +25,6 @@ export function TextDecode({ text, className = '', duration = 200, immediate = f
 
     useEffect(() => {
         if (prefersReducedMotion || hasCompletedRef.current) {
-            setDisplayText(text);
             return;
         }
         if (!immediate && !isInView) return;
@@ -82,7 +81,7 @@ export function TextDecode({ text, className = '', duration = 200, immediate = f
 
     return (
         <span ref={ref} aria-label={text} className={className}>
-            <span aria-hidden="true">{displayText}</span>
+            <span aria-hidden="true">{prefersReducedMotion ? text : displayText}</span>
         </span>
     );
 }

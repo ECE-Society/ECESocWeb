@@ -134,6 +134,7 @@ export const Footer = () => {
                     <div className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs text-neutral-400 mt-2 md:mt-0">
                         <Link href="#" className="hover:text-[#2DD4BF] transition-colors py-1">Privacy Policy</Link>
                         <Link href="#" className="hover:text-[#2DD4BF] transition-colors py-1">Terms of Service</Link>
+                        <Link href="/admin" className="hover:text-[#2DD4BF] transition-colors py-1">Admin Portal</Link>
                     </div>
                 </div>
             </div>

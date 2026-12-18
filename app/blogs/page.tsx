@@ -1,7 +1,9 @@
-import { getAllBlogs } from "@/modules/blogs/lib/data";
-import { BlogsClient } from "./blogs-client";
+import { getAllBlogs } from '@/modules/blogs/lib/data';
+import { BlogsClient } from './blogs-client';
 
-export default function BlogListingPage() {
-  const posts = getAllBlogs();
-  return <BlogsClient posts={posts} />;
+export const dynamic = 'force-dynamic';
+
+export default async function BlogListingPage() {
+    const posts = await getAllBlogs();
+    return <BlogsClient posts={posts} />;
 }

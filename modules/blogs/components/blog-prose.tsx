@@ -57,7 +57,7 @@ const components: React.ComponentProps<typeof ReactMarkdown>['components'] = {
             <ol className="list-none space-y-3 counter-reset-list">
                 {React.Children.map(children, (child, i) =>
                     React.isValidElement(child)
-                        ? React.cloneElement(child as React.ReactElement<any>, { 'data-index': i + 1 })
+                        ? React.cloneElement(child as React.ReactElement<{ 'data-index'?: number }>, { 'data-index': i + 1 })
                         : child
                 )}
             </ol>
@@ -75,7 +75,7 @@ const components: React.ComponentProps<typeof ReactMarkdown>['components'] = {
 
     /* List item */
     li: ({ children, ...props }) => {
-        const index = (props as any)['data-index'];
+        const index = (props as Record<string, unknown>)['data-index'] as number | undefined;
         return (
             <li className="flex items-start gap-3 text-zinc-300 text-base leading-relaxed">
                 {index != null ? (
