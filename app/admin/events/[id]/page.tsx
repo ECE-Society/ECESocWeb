@@ -2,7 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { AdminShell } from '@/modules/admin/components/admin-shell';
-import { EventEditor, buildInitialEditorState } from '@/modules/admin/components/event-editor';
+import { EventEditor } from '@/modules/admin/components/event-editor';
+import { buildInitialEditorState } from '@/modules/events/lib/event-editor-state';
 import { SheetSyncPanel } from '@/modules/admin/components/sheet-sync-panel';
 
 export const dynamic = 'force-dynamic';

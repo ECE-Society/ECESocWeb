@@ -168,3 +168,62 @@ export function convertPdfTextToMarkdown(
         markdown,
     };
 }
+
+export interface BlogEditorData {
+    id?: string;
+    title: string;
+    slug: string;
+    publishedAt: string; // YYYY-MM-DD
+    excerpt: string;
+    content: string;
+    imageUrl: string;
+    pdfUrl: string;
+    tagsText: string;
+    contributorsText: string;
+    status: 'DRAFT' | 'PUBLISHED';
+    isFeaturedHome: boolean;
+}
+
+function toDateInputValue(iso?: string | Date | null): string {
+    const d = iso ? (typeof iso === 'string' ? new Date(iso) : iso) : new Date();
+    if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+    const offset = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - offset * 60000);
+    return local.toISOString().slice(0, 10);
+}
+
+export function buildInitialBlogEditorState(raw?: Record<string, unknown> | null): BlogEditorData {
+    if (!raw) {
+        return {
+            title: '',
+            slug: '',
+            publishedAt: toDateInputValue(new Date()),
+            excerpt: '',
+            content: '',
+            imageUrl: '',
+            pdfUrl: '',
+            tagsText: 'Friday Fact',
+            contributorsText: '',
+            status: 'PUBLISHED',
+            isFeaturedHome: true,
+        };
+    }
+
+    const tags = Array.isArray(raw.tags) ? (raw.tags as string[]) : [];
+    const contributors = Array.isArray(raw.contributors) ? (raw.contributors as string[]) : [];
+
+    return {
+        id: String(raw.id),
+        title: String(raw.title ?? ''),
+        slug: String(raw.slug ?? ''),
+        publishedAt: toDateInputValue(raw.publishedAt as string | Date),
+        excerpt: String(raw.excerpt ?? ''),
+        content: String(raw.content ?? ''),
+        imageUrl: String(raw.imageUrl ?? ''),
+        pdfUrl: String(raw.pdfUrl ?? ''),
+        tagsText: tags.join(', '),
+        contributorsText: contributors.join(', '),
+        status: (raw.status as BlogEditorData['status']) || 'DRAFT',
+        isFeaturedHome: raw.isFeaturedHome === undefined ? true : Boolean(raw.isFeaturedHome),
+    };
+}

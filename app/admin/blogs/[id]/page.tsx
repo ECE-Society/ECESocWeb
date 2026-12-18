@@ -2,7 +2,8 @@ import { notFound, redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { AdminShell } from '@/modules/admin/components/admin-shell';
-import { BlogEditor, buildInitialBlogEditorState } from '@/modules/admin/components/blog-editor';
+import { BlogEditor } from '@/modules/admin/components/blog-editor';
+import { buildInitialBlogEditorState } from '@/modules/blogs/lib/blog-schema';
 
 export const dynamic = 'force-dynamic';
 
