@@ -15,9 +15,13 @@ export const BlogSection = ({ posts = [] }: { posts?: BlogPost[] }) => {
 
     if (!posts || posts.length === 0) return null;
 
+    // Desktop fan stacks left -> right (highest index on top at the right),
+    // so reversing puts the newest blog on the rightmost top card and reads newest -> oldest right-to-left.
+    const fanPosts = [...posts].reverse();
+
     // Rotation and position logic for the fanned-out effect
     const getCardStyles = (index: number) => {
-        const mid = Math.floor(posts.length / 2);
+        const mid = Math.floor(fanPosts.length / 2);
         const offset = index - mid;
 
         const rotationAngle = offset * 6;
@@ -53,7 +57,7 @@ export const BlogSection = ({ posts = [] }: { posts?: BlogPost[] }) => {
 
                 {/* Fan Layout Container (Desktop) — Tip 6 (Stage Focus) & Tip 9 (<400ms hover) */}
                 <div className="relative h-[550px] hidden [@media(min-aspect-ratio:1300/930)]:flex justify-center items-center mb-2 perspective-[1500px]">
-                    {posts.map((post, index) => {
+                    {fanPosts.map((post, index) => {
                         const style = getCardStyles(index);
                         const isDimmed = hoveredIndex !== null && hoveredIndex !== index;
                         // Fan-out parting (#5): neighboring cards part smoothly around the hovered card
@@ -115,7 +119,8 @@ export const BlogSection = ({ posts = [] }: { posts?: BlogPost[] }) => {
                                                 src={post.image}
                                                 alt={post.title}
                                                 fill
-                                                className="object-cover transition-transform duration-700 group-hover:scale-110 grayscale-[0.3] group-hover:grayscale-0"
+                                                loading="eager"
+                                                className="object-cover transition-[filter] duration-700 grayscale-[0.3] group-hover:grayscale-0"
                                                 sizes="(max-width: 768px) 300px, 350px"
                                             />
                                         )}
@@ -166,7 +171,8 @@ export const BlogSection = ({ posts = [] }: { posts?: BlogPost[] }) => {
                                             src={post.image}
                                             alt={post.title}
                                             fill
-                                            className="object-cover transition-transform duration-300 group-hover:scale-105 grayscale-[0.25] group-hover:grayscale-0"
+                                            loading={index === 0 ? 'eager' : undefined}
+                                            className="object-cover transition-[filter] duration-300 grayscale-[0.25] group-hover:grayscale-0"
                                             sizes="(max-width: 768px) 110px, 110px"
                                         />
                                     )}

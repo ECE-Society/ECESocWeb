@@ -15,8 +15,11 @@ import {
     Upload,
     Users,
 } from 'lucide-react';
-import { slugifyEventTitle } from '@/modules/events/lib/event-queries';
-import { buildInitialEditorState, type EventEditorData } from '@/modules/events/lib/event-editor-state';
+import {
+    buildInitialEditorState,
+    slugifyEventTitle,
+    type EventEditorData,
+} from '@/modules/events/lib/event-editor-state';
 
 export function EventEditor({ initialData }: { initialData?: EventEditorData }) {
     const router = useRouter();

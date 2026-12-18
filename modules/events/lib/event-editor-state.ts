@@ -93,3 +93,14 @@ export function buildInitialEditorState(raw?: Record<string, unknown> | null): E
         sheetTabName: String(raw.sheetTabName ?? 'Registrations'),
     };
 }
+
+export function slugifyEventTitle(title: string): string {
+    return (
+        title
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 72) || `event-${Date.now()}`
+    );
+}

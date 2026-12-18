@@ -110,13 +110,4 @@ export function escapeCsvCell(value: unknown): string {
     return str;
 }
 
-export function slugifyEventTitle(title: string): string {
-    return (
-        title
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-+|-+$/g, '')
-            .slice(0, 72) || `event-${Date.now()}`
-    );
-}
+export { slugifyEventTitle } from './event-editor-state';
