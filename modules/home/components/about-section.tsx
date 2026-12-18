@@ -32,7 +32,7 @@ export const AboutSection = () => {
                         </p>
                         <p>
                             From high-frequency communication labs to embedded system workshops,
-                            we foster an environment where every "bit" of knowledge translates into tangible progress.
+                            we foster an environment where every &ldquo;bit&rdquo; of knowledge translates into tangible progress.
                         </p>
                     </div>
 

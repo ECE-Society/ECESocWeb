@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+    BookOpen,
     CalendarDays,
     ExternalLink,
     LayoutDashboard,
@@ -25,6 +26,7 @@ const navLinks = [
     { label: 'Overview', href: '/admin', icon: LayoutDashboard, exact: true, superAdminOnly: false },
     { label: 'Events', href: '/admin/events', icon: CalendarDays, exact: false, superAdminOnly: false },
     { label: 'Create Event', href: '/admin/events/new', icon: PlusCircle, exact: true, superAdminOnly: false },
+    { label: 'Friday Facts / Blogs', href: '/admin/blogs', icon: BookOpen, exact: false, superAdminOnly: false },
     { label: 'Registrations', href: '/admin/registrations', icon: Users, exact: false, superAdminOnly: false },
     { label: 'Manage Admins', href: '/admin/users', icon: ShieldCheck, exact: false, superAdminOnly: true },
 ];

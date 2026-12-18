@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { techathonRounds, techathonPhotos } from '../lib/data';
 import {
     useModalKeys,

@@ -29,14 +29,16 @@ export const GallerySection = ({ images }: { images: string[] }) => {
 
     useEffect(() => {
         if (!isPaused) {
-            intervalRef.current = setInterval(nextSlide, 2600);
+            intervalRef.current = setInterval(() => {
+                setActiveIndex((prev) => (prev + 1) % activeGalleryImages.length);
+            }, 2600);
         } else if (intervalRef.current) {
             clearInterval(intervalRef.current);
         }
         return () => {
             if (intervalRef.current) clearInterval(intervalRef.current);
         };
-    }, [isPaused]);
+    }, [isPaused, activeGalleryImages.length]);
 
     // Tip 4: Rubber-band drag past bounds with spring return or slide change
     const handleDragEnd = (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {

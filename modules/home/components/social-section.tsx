@@ -1,13 +1,13 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { FiInstagram, FiLinkedin, FiGithub, FiMail } from 'react-icons/fi';
 import { TextDecode } from './text-decode';
 
 export const SocialSection = () => {
     // Tip 9: Snappy sub-450ms entrance instead of 1.5s delay
-    const containerVariants = {
+    const containerVariants: Variants = {
         hidden: { opacity: 0.25, y: 20 },
         visible: {
             opacity: 1,
@@ -18,16 +18,16 @@ export const SocialSection = () => {
                 staggerChildren: 0.05
             }
         }
-    } as any;
+    };
 
-    const itemVariants = {
+    const itemVariants: Variants = {
         hidden: { opacity: 0.2, y: 12 },
         visible: {
             opacity: 1,
             y: 0,
             transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
         }
-    } as any;
+    };
 
     const socials = [
         {

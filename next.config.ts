@@ -17,7 +17,6 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // @ts-ignore
   turbopack: {
     root: path.resolve(__dirname),
   },

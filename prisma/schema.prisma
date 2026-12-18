@@ -20,6 +20,11 @@ enum EventStatus {
   CANCELLED
 }
 
+enum BlogStatus {
+  DRAFT
+  PUBLISHED
+}
+
 enum RegistrationStatus {
   CONFIRMED
   CANCELLED
@@ -38,9 +43,10 @@ model AdminUser {
   email        String    @unique
   name         String
   passwordHash String
-  role         AdminRole @default(ADMIN)
+  role         AdminRole  @default(ADMIN)
   events       Event[]
-  createdAt    DateTime  @default(now())
+  blogPosts    BlogPost[]
+  createdAt    DateTime   @default(now())
   updatedAt    DateTime  @updatedAt
 }
 
@@ -148,4 +154,26 @@ model RateLimitEntry {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+model BlogPost {
+  id             String     @id @default(cuid())
+  slug           String     @unique
+  title          String
+  publishedAt    DateTime   @default(now())
+  excerpt        String
+  content        String     @db.Text
+  imageUrl       String?
+  pdfUrl         String?
+  tags           String[]
+  contributors   String[]
+  status         BlogStatus @default(DRAFT)
+  isFeaturedHome Boolean    @default(true)
+  createdById    String?
+  createdBy      AdminUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([createdAt])
 }

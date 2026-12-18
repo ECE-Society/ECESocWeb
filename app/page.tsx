@@ -16,8 +16,10 @@ const shuffleArray = (array: string[]) => {
   return shuffled;
 };
 
-export default function Home() {
-  const latestBlogs = getHomeBlogs();
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const latestBlogs = await getHomeBlogs();
   const galleryImages = shuffleArray([
     '/forgallery/IMG_9815.jpg',
     '/forgallery/IMG_9827.jpg',

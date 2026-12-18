@@ -1,10 +1,10 @@
 'use client';
 
 import { ReactNode, useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring, type MotionValue } from 'framer-motion';
 
 interface MagneticWrapProps {
-    children: (labelStyle: { x: any; y: any }) => ReactNode;
+    children: (labelStyle: { x: MotionValue<number> | number; y: MotionValue<number> | number }) => ReactNode;
     className?: string;
     strength?: number;
 }

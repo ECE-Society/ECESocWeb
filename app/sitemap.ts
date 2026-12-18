@@ -1,17 +1,25 @@
 import { MetadataRoute } from 'next';
 import { getPublicEvents } from '@/modules/events/lib/event-queries';
+import { getAllBlogs } from '@/modules/blogs/lib/data';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://www.ecesocbitm.in';
-  const publicEvents = await getPublicEvents();
+  const [publicEvents, blogs] = await Promise.all([getPublicEvents(), getAllBlogs()]);
 
   const eventEntries: MetadataRoute.Sitemap = publicEvents.map((ev) => ({
     url: `${baseUrl}/events/${ev.slug}`,
     lastModified: ev.updatedAt,
     changeFrequency: 'daily',
     priority: 0.85,
+  }));
+
+  const blogEntries: MetadataRoute.Sitemap = blogs.map((post) => ({
+    url: `${baseUrl}/blogs/${post.id}`,
+    lastModified: new Date(),
+    changeFrequency: 'monthly',
+    priority: 0.8,
   }));
 
   return [
@@ -46,5 +54,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     ...eventEntries,
+    ...blogEntries,
   ];
 }
