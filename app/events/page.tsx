@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { EventsHero } from '@/modules/events/components/events-hero';
 import { LiveEventsSection } from '@/modules/events/components/live-events-section';
 import { FlagshipCard } from '@/modules/events/components/flagship-card';
@@ -5,10 +6,19 @@ import { EventGrid } from '@/modules/events/components/event-grid';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
-    title: 'Events | ECE Society – BIT Mesra',
+export const metadata: Metadata = {
+    title: 'Events & Workshops',
     description:
-        'Explore all ECE Society events and workshops — register for upcoming events or browse flagship hackathons and past sessions.',
+        'Explore all ECE Society events, hackathons, and workshops at BIT Mesra — register for upcoming live events or browse past editions.',
+    alternates: {
+        canonical: '/events',
+    },
+    openGraph: {
+        title: 'Events & Workshops | ECE Society – BIT Mesra',
+        description:
+            'Register for upcoming BIT Mesra ECE Society events, hackathons like Tech-A-Thon, and hands-on workshops.',
+        url: 'https://www.ecesocbitm.in/events',
+    },
 };
 
 export default function EventsPage() {

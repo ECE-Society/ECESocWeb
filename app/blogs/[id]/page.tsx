@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import { getBlogById } from '@/modules/blogs/lib/data';
+import { parseBlogTimestamp } from '@/modules/blogs/lib/data';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, FileDown } from 'lucide-react';
 import { PageAnimator } from '@/modules/blogs/components/page-animator';
@@ -7,7 +9,45 @@ import Image from 'next/image';
 import { BlogProse } from '@/modules/blogs/components/blog-prose';
 import { ContributorStack } from '@/modules/blogs/components/contributor-stack';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
+
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+    const { id } = await params;
+    const post = await getBlogById(id);
+    if (!post) {
+        return {
+            title: 'Article Not Found',
+            robots: { index: false, follow: false },
+        };
+    }
+
+    const ogImage = post.image || '/opengraph-image';
+    return {
+        title: post.title,
+        description: post.excerpt,
+        keywords: post.tags,
+        alternates: {
+            canonical: `/blogs/${post.id}`,
+        },
+        openGraph: {
+            type: 'article',
+            title: `${post.title} | ECE Society – BIT Mesra`,
+            description: post.excerpt,
+            url: `https://www.ecesocbitm.in/blogs/${post.id}`,
+            images: [{ url: ogImage, alt: post.title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${post.title} | ECE Society – BIT Mesra`,
+            description: post.excerpt,
+            images: [ogImage],
+        },
+    };
+}
 
 export default async function BlogPostPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -17,8 +57,39 @@ export default async function BlogPostPage({ params }: { params: Promise<{ id: s
         notFound();
     }
 
+    const publishedTs = parseBlogTimestamp(post.date);
+    const articleJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        datePublished: publishedTs ? new Date(publishedTs).toISOString() : undefined,
+        image: post.image
+            ? post.image.startsWith('http')
+                ? post.image
+                : `https://www.ecesocbitm.in${post.image}`
+            : 'https://www.ecesocbitm.in/opengraph-image',
+        author: (post.contributors && post.contributors.length > 0
+            ? post.contributors
+            : ['ECE Society, BIT Mesra']
+        ).map((name) => ({ '@type': 'Person', name })),
+        publisher: {
+            '@type': 'Organization',
+            name: 'ECE Society, BIT Mesra',
+            logo: {
+                '@type': 'ImageObject',
+                url: 'https://www.ecesocbitm.in/home/logo.png',
+            },
+        },
+        mainEntityOfPage: `https://www.ecesocbitm.in/blogs/${post.id}`,
+    };
+
     return (
         <main className="min-h-screen pt-32 pb-32 bg-[#080808] text-on-surface font-body selection:bg-tertiary-fixed selection:text-on-tertiary-fixed relative overflow-hidden">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+            />
             {/* SVG Vector Background */}
             <svg
                 className="absolute inset-0 w-full h-full pointer-events-none"

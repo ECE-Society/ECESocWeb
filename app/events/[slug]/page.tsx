@@ -13,15 +13,30 @@ export async function generateMetadata({
     const { slug } = await params;
     const event = await getPublicEventBySlug(slug);
     if (!event) {
-        return { title: 'Event Not Found | ECE Society – BIT Mesra' };
+        return {
+            title: 'Event Not Found',
+            robots: { index: false, follow: false },
+        };
     }
+
+    const ogImage = event.bannerUrl || event.posterUrl || '/opengraph-image';
     return {
-        title: `${event.title} | ECE Society – BIT Mesra`,
+        title: event.title,
         description: event.shortDescription,
+        alternates: {
+            canonical: `/events/${event.slug}`,
+        },
         openGraph: {
             title: `${event.title} | ECE Society – BIT Mesra`,
             description: event.shortDescription,
-            images: event.bannerUrl || event.posterUrl ? [event.bannerUrl || event.posterUrl || ''] : undefined,
+            url: `https://www.ecesocbitm.in/events/${event.slug}`,
+            images: [{ url: ogImage, alt: event.title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: `${event.title} | ECE Society – BIT Mesra`,
+            description: event.shortDescription,
+            images: [ogImage],
         },
     };
 }
@@ -38,5 +53,48 @@ export default async function EventDetailPage({
         notFound();
     }
 
-    return <EventDetailView event={event} />;
+    const eventJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Event',
+        name: event.title,
+        description: event.shortDescription,
+        startDate: event.startDate.toISOString(),
+        endDate: event.endDate.toISOString(),
+        eventStatus:
+            event.status === 'CANCELLED'
+                ? 'https://schema.org/EventCancelled'
+                : 'https://schema.org/EventScheduled',
+        location: {
+            '@type': 'Place',
+            name: event.venue,
+            address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Ranchi',
+                addressRegion: 'Jharkhand',
+                addressCountry: 'IN',
+            },
+        },
+        organizer: {
+            '@type': 'Organization',
+            name: 'ECE Society, BIT Mesra',
+            url: 'https://www.ecesocbitm.in',
+        },
+        image:
+            event.bannerUrl || event.posterUrl
+                ? (event.bannerUrl || event.posterUrl || '').startsWith('http')
+                    ? event.bannerUrl || event.posterUrl
+                    : `https://www.ecesocbitm.in${event.bannerUrl || event.posterUrl}`
+                : 'https://www.ecesocbitm.in/opengraph-image',
+        url: `https://www.ecesocbitm.in/events/${event.slug}`,
+    };
+
+    return (
+        <>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
+            />
+            <EventDetailView event={event} />
+        </>
+    );
 }

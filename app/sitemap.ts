@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getPublicEvents } from '@/modules/events/lib/event-queries';
-import { getAllBlogs } from '@/modules/blogs/lib/data';
+import { getAllBlogs, parseBlogTimestamp } from '@/modules/blogs/lib/data';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,12 +15,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.85,
   }));
 
-  const blogEntries: MetadataRoute.Sitemap = blogs.map((post) => ({
-    url: `${baseUrl}/blogs/${post.id}`,
-    lastModified: new Date(),
-    changeFrequency: 'monthly',
-    priority: 0.8,
-  }));
+  const blogEntries: MetadataRoute.Sitemap = blogs.map((post) => {
+    const ts = parseBlogTimestamp(post.date);
+    return {
+      url: `${baseUrl}/blogs/${post.id}`,
+      lastModified: ts ? new Date(ts) : new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    };
+  });
 
   return [
     {
@@ -33,7 +36,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${baseUrl}/events`,
       lastModified: new Date(),
       changeFrequency: 'weekly',
-      priority: 0.8,
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/blogs`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/team`,
@@ -46,12 +55,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: 'monthly',
       priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/blogs`,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 0.9,
     },
     ...eventEntries,
     ...blogEntries,
